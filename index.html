@@ -1,0 +1,2450 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>盈米AI开放平台｜浅色完整交互版</title>
+  <style>
+    :root{
+      --brand:#1B88EE;
+      --brand2:#2F7BEC;
+      --cyan:#35C7FF;
+      --purple:#7B61FF;
+      --green:#07AD8F;
+      --orange:#EA9500;
+      --red:#FA440C;
+      --gold:#F6B84B;
+
+      --bg:#F4F8FF;
+      --bg2:#EAF3FF;
+      --card:#FFFFFF;
+      --card2:#F9FBFF;
+      --text:#12213D;
+      --sub:#53627C;
+      --muted:#8A96AC;
+      --line:#DCE8F8;
+      --line2:#C6DAF3;
+      --shadow:0 20px 70px rgba(27,72,128,.12);
+      --shadow2:0 12px 36px rgba(27,72,128,.10);
+      --radius:24px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",Arial,sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 16% -8%, rgba(53,199,255,.28), transparent 30%),
+        radial-gradient(circle at 84% 0%, rgba(123,97,255,.16), transparent 27%),
+        linear-gradient(180deg,#F8FBFF 0%,#EEF6FF 48%,#F8FBFF 100%);
+      overflow-x:hidden;
+    }
+
+    a{color:inherit;text-decoration:none}
+    button,input,select,textarea{font-family:inherit}
+    button{cursor:pointer}
+    .bg-grid{
+      position:fixed;inset:0;pointer-events:none;z-index:0;
+      background-image:
+        linear-gradient(rgba(27,136,238,.06) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(27,136,238,.05) 1px,transparent 1px);
+      background-size:68px 68px;
+      mask-image:linear-gradient(to bottom,rgba(0,0,0,.65),rgba(0,0,0,.08));
+    }
+    .orb{
+      position:fixed;z-index:0;pointer-events:none;border-radius:999px;filter:blur(42px);opacity:.54;
+      background:linear-gradient(135deg,rgba(53,199,255,.46),rgba(27,136,238,.18),rgba(123,97,255,.20));
+      animation:float 9s ease-in-out infinite;
+    }
+    .orb.o1{width:340px;height:340px;left:-110px;top:150px}
+    .orb.o2{width:280px;height:280px;right:-100px;top:520px;animation-delay:-4s}
+    @keyframes float{50%{transform:translateY(26px) translateX(16px) rotate(10deg)}}
+
+    .app{position:relative;z-index:1}
+    .container{width:min(1200px,calc(100vw - 56px));margin:0 auto}
+    .nav{
+      position:sticky;top:0;z-index:50;
+      backdrop-filter:blur(22px);
+      background:rgba(255,255,255,.78);
+      border-bottom:1px solid rgba(198,218,243,.72);
+    }
+    .nav-inner{height:76px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:850;letter-spacing:.1px;white-space:nowrap}
+    .brand-mark{
+      width:38px;height:38px;border-radius:14px;
+      background:linear-gradient(135deg,#73D9FF,var(--brand) 58%,#7B61FF);
+      box-shadow:0 12px 26px rgba(27,136,238,.25);
+      position:relative;
+    }
+    .brand-mark:after{
+      content:"";position:absolute;inset:10px;border:2px solid rgba(255,255,255,.9);border-radius:8px;transform:rotate(16deg)
+    }
+    .nav-menu{
+      display:flex;align-items:center;gap:6px;padding:6px;border:1px solid rgba(198,218,243,.75);
+      border-radius:999px;background:rgba(249,251,255,.74);box-shadow:0 8px 28px rgba(27,72,128,.06);
+      overflow:auto;scrollbar-width:none;
+    }
+    .nav-menu::-webkit-scrollbar{display:none}
+    .nav-menu button,.nav-menu a{
+      border:0;background:transparent;color:#53627C;font-size:14px;font-weight:700;border-radius:999px;padding:10px 14px;white-space:nowrap;transition:.22s ease;
+    }
+    .nav-menu button:hover,.nav-menu a:hover{background:#EDF6FF;color:var(--brand)}
+    .nav-menu button.active,.nav-menu a.active{
+      color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand2));
+      box-shadow:0 8px 18px rgba(27,136,238,.22);
+    }
+    .nav-actions{display:flex;align-items:center;gap:10px}
+    .btn{
+      border:1px solid var(--line2);background:rgba(255,255,255,.78);color:#24344F;
+      border-radius:999px;padding:11px 16px;font-weight:750;transition:.22s ease;display:inline-flex;align-items:center;gap:8px;
+    }
+    .btn:hover{transform:translateY(-1px);box-shadow:var(--shadow2);border-color:#A8C9F0}
+    .btn.primary{border:0;color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand2));box-shadow:0 12px 28px rgba(27,136,238,.22)}
+    .btn.soft{background:#ECF6FF;border-color:#D6EAFE;color:var(--brand)}
+    .btn.ghost{background:transparent}
+    .btn.small{padding:8px 12px;font-size:13px}
+    .page{display:none;animation:fade .28s ease}
+    .page.active{display:block}
+    @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+    .hero{padding:70px 0 40px}
+    .hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:30px;align-items:stretch}
+    .panel{
+      background:rgba(255,255,255,.82);
+      border:1px solid rgba(220,232,248,.9);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      position:relative;overflow:hidden;
+    }
+    .panel:before{
+      content:"";position:absolute;inset:0;pointer-events:none;
+      background:
+        radial-gradient(circle at 0 0,rgba(53,199,255,.16),transparent 30%),
+        linear-gradient(135deg,rgba(255,255,255,.86),transparent 42%);
+    }
+    .panel > *{position:relative}
+    .hero-main{padding:46px}
+    .eyebrow{
+      display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:780;color:var(--brand);
+      padding:8px 12px;border-radius:999px;background:#EAF6FF;border:1px solid #D6EAFF;margin-bottom:18px;
+    }
+    .dot{width:8px;height:8px;border-radius:999px;background:var(--green);box-shadow:0 0 0 5px rgba(7,173,143,.12)}
+    h1{font-size:58px;line-height:1.05;margin:0 0 18px;letter-spacing:-2px}
+    .grad{
+      background:linear-gradient(90deg,#12213D 0%,var(--brand) 48%,#6757FF 100%);
+      -webkit-background-clip:text;background-clip:text;color:transparent;
+    }
+    .lead{font-size:18px;line-height:1.75;color:var(--sub);margin:0;max-width:790px}
+    .actions-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:32px}
+    .stat{
+      padding:18px;border-radius:20px;background:linear-gradient(180deg,#FFFFFF,#F4F9FF);
+      border:1px solid var(--line);box-shadow:0 10px 26px rgba(27,72,128,.07);
+    }
+    .stat strong{display:block;font-size:28px;letter-spacing:-.5px}
+    .stat span{display:block;color:var(--muted);font-size:13px;margin-top:5px}
+    .hero-visual{padding:28px;min-height:520px;display:flex;flex-direction:column;justify-content:space-between}
+    .visual-canvas{
+      flex:1;border-radius:22px;background:
+        radial-gradient(circle at 50% 42%,rgba(27,136,238,.13),transparent 36%),
+        linear-gradient(180deg,#F6FBFF,#EEF6FF);
+      border:1px solid var(--line);position:relative;overflow:hidden;min-height:310px;
+    }
+    .node{
+      position:absolute;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:999px;
+      background:rgba(255,255,255,.86);border:1px solid #DCEAFB;box-shadow:0 12px 28px rgba(27,72,128,.10);
+      font-size:13px;font-weight:800;color:#30415E;
+    }
+    .node:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--brand);box-shadow:0 0 14px rgba(27,136,238,.5)}
+    .node.n1{left:35px;top:42px}.node.n2{right:42px;top:72px}.node.n3{left:42px;bottom:65px}.node.n4{right:45px;bottom:48px}.node.n5{left:50%;top:50%;transform:translate(-50%,-50%);padding:16px 18px;font-size:15px;color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand2));border:0}
+    .flow-line{
+      position:absolute;height:2px;background:linear-gradient(90deg,transparent,var(--brand),transparent);
+      opacity:.45;animation:flow 2.8s linear infinite;
+    }
+    .flow-line.l1{left:110px;top:100px;width:285px;transform:rotate(16deg)}
+    .flow-line.l2{left:130px;bottom:110px;width:310px;transform:rotate(-18deg);animation-delay:.7s}
+    .flow-line.l3{right:90px;top:190px;width:220px;transform:rotate(90deg);animation-delay:1.2s}
+    @keyframes flow{50%{opacity:.9;filter:brightness(1.2)}}
+    .mini-console{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .console-card{padding:16px;border-radius:18px;background:#fff;border:1px solid var(--line);box-shadow:0 10px 24px rgba(27,72,128,.07)}
+    .console-card b{display:block;font-size:20px;margin-bottom:4px}.console-card span{color:var(--muted);font-size:13px}
+
+    section.block{padding:54px 0}
+    .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;margin-bottom:24px}
+    h2{font-size:36px;line-height:1.15;margin:0;letter-spacing:-.8px}
+    .section-desc{color:var(--sub);line-height:1.7;margin:10px 0 0;font-size:15px}
+    .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+    .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+    .card{
+      background:rgba(255,255,255,.86);border:1px solid var(--line);border-radius:22px;padding:24px;
+      box-shadow:0 14px 36px rgba(27,72,128,.08);transition:.25s ease;position:relative;overflow:hidden;
+    }
+    .card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:#B8D7FA}
+    .icon{
+      width:48px;height:48px;border-radius:16px;display:grid;place-items:center;
+      background:linear-gradient(135deg,#E7F6FF,#F1F7FF);border:1px solid #D8ECFF;color:var(--brand);font-weight:900;margin-bottom:16px;
+    }
+    .card h3{font-size:20px;margin:0 0 10px}.card p{margin:0;color:var(--sub);line-height:1.7;font-size:14px}
+    .tabs{display:flex;gap:8px;padding:6px;background:#F1F7FF;border:1px solid var(--line);border-radius:999px;flex-wrap:wrap}
+    .tabs button{border:0;background:transparent;border-radius:999px;padding:10px 14px;font-weight:780;color:#5A6983}
+    .tabs button.active{background:#fff;color:var(--brand);box-shadow:0 8px 18px rgba(27,72,128,.08)}
+    .feature-layout{display:grid;grid-template-columns:.85fr 1.15fr;gap:20px}
+    .feature-menu{display:flex;flex-direction:column;gap:10px}
+    .feature-menu button{text-align:left;border:1px solid var(--line);background:#fff;border-radius:18px;padding:18px;font-weight:850;color:#34445F;transition:.22s ease}
+    .feature-menu button.active{border-color:#99C9FF;background:linear-gradient(135deg,#EAF6FF,#fff);color:var(--brand);box-shadow:0 14px 30px rgba(27,136,238,.11)}
+    .feature-detail{padding:28px}
+    .list{display:grid;gap:12px;margin-top:18px}
+    .list-item{display:flex;gap:12px;align-items:flex-start;color:#40516B;line-height:1.65}
+    .check{width:20px;height:20px;border-radius:50%;background:#EAF6FF;color:var(--brand);display:grid;place-items:center;flex:0 0 auto;font-size:12px;font-weight:900;margin-top:2px}
+    .phone{
+      width:240px;height:470px;border-radius:38px;background:#111827;padding:12px;margin:0 auto;box-shadow:0 26px 60px rgba(16,35,64,.24);
+    }
+    .phone-screen{height:100%;border-radius:28px;background:linear-gradient(180deg,#F8FBFF,#EAF4FF);padding:18px;overflow:hidden}
+    .app-card{padding:14px;border-radius:18px;background:#fff;border:1px solid var(--line);margin-bottom:12px;box-shadow:0 10px 22px rgba(27,72,128,.07)}
+    .pill{display:inline-flex;padding:6px 9px;border-radius:999px;background:#EAF6FF;color:var(--brand);font-size:12px;font-weight:780}
+    .partners{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+    .partner{height:86px;border-radius:20px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;font-weight:850;color:#33445F;box-shadow:0 10px 24px rgba(27,72,128,.06)}
+    .timeline{position:relative;display:grid;gap:14px}
+    .timeline:before{content:"";position:absolute;left:17px;top:12px;bottom:12px;width:2px;background:#D6E6FA}
+    .time-item{position:relative;padding-left:52px;display:none}
+    .time-item.show{display:block}
+    .time-item:before{content:"";position:absolute;left:8px;top:10px;width:20px;height:20px;border-radius:50%;background:#fff;border:5px solid var(--brand);box-shadow:0 0 0 6px #EAF6FF}
+    .time-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:0 10px 24px rgba(27,72,128,.06)}
+    .time-card b{color:var(--brand)}.time-card p{margin:7px 0 0;color:var(--sub);line-height:1.65}
+
+    .sub-hero{padding:56px 0 26px}
+    .sub-hero-card{padding:42px}
+    .sub-hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:26px;align-items:center}
+    .metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px}
+    .metric{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 10px 26px rgba(27,72,128,.06)}
+    .metric strong{font-size:26px;display:block}.metric span{font-size:13px;color:var(--muted)}
+    .tool-layout{display:grid;grid-template-columns:260px 1fr;gap:18px}
+    .side-filter{padding:18px;background:#fff;border:1px solid var(--line);border-radius:22px;position:sticky;top:96px;align-self:start;box-shadow:0 12px 30px rgba(27,72,128,.06)}
+    .filter-btn{width:100%;border:0;background:transparent;text-align:left;padding:12px 13px;border-radius:14px;color:#53627C;font-weight:760;display:flex;justify-content:space-between;align-items:center}
+    .filter-btn.active{background:#EAF6FF;color:var(--brand)}
+    .toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:16px}
+    .search{height:46px;border-radius:16px;border:1px solid var(--line);background:#fff;display:flex;align-items:center;gap:8px;padding:0 14px;min-width:320px}
+    .search input{border:0;outline:none;background:transparent;width:100%;font-size:14px;color:var(--text)}
+    .select{height:46px;border-radius:16px;border:1px solid var(--line);background:#fff;color:#33445F;padding:0 12px;font-weight:700}
+    .tool-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+    .tool-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 10px 26px rgba(27,72,128,.06);transition:.22s ease}
+    .tool-card:hover{transform:translateY(-3px);border-color:#A8CDF5;box-shadow:var(--shadow2)}
+    .tool-head{display:flex;justify-content:space-between;gap:12px;margin-bottom:10px}
+    .tool-name{font-size:18px;font-weight:850}.tool-cat{font-size:12px;color:var(--brand);background:#EAF6FF;border-radius:999px;padding:5px 9px;font-weight:800;white-space:nowrap}
+    .tool-desc{color:var(--sub);line-height:1.65;font-size:14px;min-height:46px}
+    .tool-foot{display:flex;align-items:center;justify-content:space-between;margin-top:16px}
+    .call{color:#7A879E;font-size:13px}.call b{font-size:18px;color:#13233F}
+    .pagination{display:flex;justify-content:center;gap:8px;margin-top:22px}
+    .pagination button{border:1px solid var(--line);background:#fff;border-radius:12px;width:38px;height:38px;color:#53627C;font-weight:800}
+    .pagination button.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+    .flow-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+    .step{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 10px 26px rgba(27,72,128,.06);transition:.22s ease}
+    .step.active{border-color:#91C6FF;background:linear-gradient(135deg,#EAF6FF,#fff);transform:translateY(-4px)}
+    .step-num{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:var(--brand);color:#fff;font-weight:900;margin-bottom:14px}
+    .faq{display:grid;gap:12px}
+    .faq-item{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+    .faq-q{width:100%;border:0;background:transparent;text-align:left;padding:18px 20px;font-weight:850;color:#24344F;display:flex;justify-content:space-between;align-items:center}
+    .faq-a{max-height:0;overflow:hidden;transition:.28s ease;color:var(--sub);line-height:1.7;padding:0 20px}
+    .faq-item.open .faq-a{max-height:180px;padding:0 20px 18px}
+    .case-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .case-card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 12px 28px rgba(27,72,128,.07);transition:.22s ease}
+    .case-card:hover{transform:translateY(-5px);box-shadow:var(--shadow);border-color:#A9CDF5}
+    .case-card h3{margin:10px 0 10px}.case-card p{color:var(--sub);line-height:1.7;font-size:14px}
+    .tag{display:inline-flex;border-radius:999px;background:#EAF6FF;color:var(--brand);font-size:12px;font-weight:850;padding:6px 9px;margin-right:6px;margin-bottom:6px}
+    .success{background:#EAFBF7;color:var(--green)}.warn{background:#FFF7E8;color:var(--orange)}.purple{background:#F1EEFF;color:#6B5BDB}
+    .dashboard-grid{display:grid;grid-template-columns:320px 1fr;gap:20px}
+    .profile{padding:24px;background:#fff;border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow2);align-self:start;position:sticky;top:96px}
+    .avatar{width:70px;height:70px;border-radius:24px;background:linear-gradient(135deg,#EAF6FF,#DFF0FF);display:grid;place-items:center;color:var(--brand);font-size:24px;font-weight:900;margin-bottom:16px}
+    .info-row{padding:14px 0;border-bottom:1px solid #EFF4FB}.info-row:last-child{border-bottom:0}
+    .info-row span{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}.info-row b{font-size:15px}
+    .quota{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .progress{height:10px;background:#EEF4FC;border-radius:999px;overflow:hidden;margin-top:10px}
+    .progress i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--cyan));border-radius:999px;width:var(--w)}
+    .table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 10px 26px rgba(27,72,128,.06)}
+    .table th,.table td{padding:14px 16px;border-bottom:1px solid #EFF4FB;text-align:left}
+    .table th{font-size:13px;color:#7A879E;background:#F7FAFF}.table td{font-size:14px;color:#33445F}
+    .rank{display:grid;gap:10px}
+    .rank-row{display:grid;grid-template-columns:1fr 80px;gap:12px;align-items:center}
+    .rank-bar{height:10px;border-radius:999px;background:#EEF4FC;overflow:hidden}.rank-bar i{display:block;height:100%;width:var(--w);background:linear-gradient(90deg,var(--brand),var(--cyan))}
+    .price-grid{display:grid;grid-template-columns:1.05fr repeat(3,1fr);gap:16px}
+    .plan{background:#fff;border:1px solid var(--line);border-radius:24px;padding:24px;box-shadow:0 12px 28px rgba(27,72,128,.07);position:relative;overflow:hidden;transition:.22s ease}
+    .plan:hover{transform:translateY(-5px);box-shadow:var(--shadow);border-color:#A9CDF5}
+    .plan.hot{border:2px solid #80BFFF;box-shadow:0 18px 54px rgba(27,136,238,.16)}
+    .ribbon{position:absolute;right:18px;top:18px;background:linear-gradient(135deg,#FFCA67,#FF9F43);color:#fff;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:900}
+    .plan h3{font-size:22px;margin:14px 0 8px}.plan p{color:var(--sub);line-height:1.65;font-size:14px}
+    .price{display:flex;align-items:flex-end;gap:5px;margin:18px 0}.price b{font-size:42px;letter-spacing:-1px}.price span{color:var(--muted);margin-bottom:8px}
+    .features{display:grid;gap:10px;margin:18px 0;padding:0;list-style:none}
+    .features li{display:flex;gap:8px;color:#40516B;font-size:13.5px;line-height:1.45}
+    .features li:before{content:"✓";width:18px;height:18px;border-radius:50%;background:#EAF6FF;color:var(--brand);display:grid;place-items:center;font-size:12px;font-weight:900;flex:0 0 auto}
+    .modal-mask{position:fixed;inset:0;background:rgba(20,36,64,.28);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:100;padding:28px}
+    .modal-mask.show{display:flex}
+    .modal{width:min(640px,100%);background:#fff;border:1px solid var(--line);border-radius:26px;padding:28px;box-shadow:0 30px 90px rgba(27,72,128,.24);position:relative}
+    .modal h3{margin:0 0 10px;font-size:26px}.modal p{color:var(--sub);line-height:1.75}.modal-close{position:absolute;right:18px;top:18px;border:0;background:#F1F6FC;border-radius:50%;width:36px;height:36px;color:#53627C;font-size:20px}
+    .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;z-index:120;background:#13233F;color:#fff;border-radius:999px;padding:12px 18px;box-shadow:0 18px 50px rgba(19,35,63,.22);transition:.22s ease}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    footer{margin-top:60px;padding:46px 0;border-top:1px solid var(--line);background:rgba(255,255,255,.65)}
+    .footer-grid{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:28px}
+    footer h4{margin:0 0 14px}footer a,footer p{display:block;color:var(--sub);font-size:14px;line-height:2;margin:0}
+
+    @media (max-width:1100px){
+      .hero-grid,.sub-hero-grid,.feature-layout,.tool-layout,.dashboard-grid,.price-grid{grid-template-columns:1fr}
+      .grid-4,.grid-3,.case-grid{grid-template-columns:repeat(2,1fr)}
+      .flow-steps{grid-template-columns:repeat(2,1fr)}
+      .partners{grid-template-columns:repeat(3,1fr)}
+      .side-filter,.profile{position:static}
+      h1{font-size:44px}
+      .nav-inner{height:auto;min-height:76px;flex-wrap:wrap;padding:12px 0}
+      .nav-menu{order:3;width:100%;justify-content:flex-start}
+    }
+    @media (max-width:720px){
+      .container{width:min(100% - 28px,1200px)}
+      h1{font-size:36px}h2{font-size:28px}
+      .hero-main,.sub-hero-card{padding:28px}
+      .stats,.metric-grid,.grid-4,.grid-3,.grid-2,.tool-grid,.case-grid,.quota,.flow-steps,.partners{grid-template-columns:1fr}
+      .toolbar,.section-head{align-items:stretch;flex-direction:column}
+      .search{min-width:0;width:100%}
+      .footer-grid{grid-template-columns:1fr}
+      .nav-actions .btn:not(.primary){display:none}
+    }
+  
+    .info-band{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+    .info-pill{padding:16px 18px;border-radius:18px;background:#fff;border:1px solid var(--line);box-shadow:0 10px 24px rgba(27,72,128,.06)}
+    .info-pill b{display:block;font-size:18px;color:#13233F;margin-bottom:5px}.info-pill span{color:var(--sub);font-size:13px;line-height:1.55}
+    .matrix{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+    .matrix-card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 10px 26px rgba(27,72,128,.06);transition:.22s ease}
+    .matrix-card:hover{transform:translateY(-3px);border-color:#A9CDF5;box-shadow:var(--shadow2)}
+    .matrix-card strong{display:block;font-size:24px;color:var(--brand);margin-bottom:8px}.matrix-card h3{margin:0 0 8px;font-size:18px}.matrix-card p{margin:0;color:var(--sub);font-size:13px;line-height:1.65}
+    .code-box{background:#0E1D35;color:#DDF2FF;border-radius:20px;padding:20px;border:1px solid rgba(27,136,238,.22);box-shadow:0 18px 45px rgba(14,29,53,.18);overflow:auto}
+    .code-box pre{margin:0;white-space:pre-wrap;font-size:13px;line-height:1.75}
+    .light-callout{background:linear-gradient(135deg,#EAF6FF,#FFFFFF);border:1px solid #CFE6FF;border-radius:24px;padding:26px;box-shadow:0 14px 36px rgba(27,136,238,.09)}
+    .scenario-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+    .scenario{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 10px 26px rgba(27,72,128,.06)}
+    .scenario .num{font-size:13px;color:var(--brand);font-weight:900;margin-bottom:8px}
+    .scenario h3{margin:0 0 8px}.scenario p{margin:0;color:var(--sub);line-height:1.65;font-size:13.5px}
+    .case-path{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .path-card{background:#fff;border:1px solid var(--line);border-radius:24px;padding:24px;box-shadow:0 12px 30px rgba(27,72,128,.07);position:relative;overflow:hidden}
+    .path-card:before{content:"";position:absolute;right:-40px;top:-40px;width:120px;height:120px;border-radius:50%;background:rgba(27,136,238,.08)}
+    .path-card h3{margin:0 0 10px}.path-card p{color:var(--sub);line-height:1.7}
+    .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+    .kpi{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;text-align:center;box-shadow:0 10px 26px rgba(27,72,128,.06)}
+    .kpi strong{font-size:30px;color:var(--brand);display:block}.kpi span{color:var(--sub);font-size:13px}
+    .center-top{display:grid;grid-template-columns:320px 1fr;gap:20px}
+    .access-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;margin-bottom:18px}
+    .scope-list{display:grid;gap:12px}
+    .scope-item{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:16px;background:#F7FBFF;border:1px solid var(--line)}
+    .scope-item .check{margin-top:0}
+    .quota-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+    .quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+    .quick{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 10px 24px rgba(27,72,128,.06)}
+    .quick b{display:block;margin-bottom:6px}.quick span{color:var(--sub);font-size:13px;line-height:1.55}
+    @media (max-width:1100px){
+      .info-band,.matrix,.scenario-strip,.case-path,.kpi-grid,.center-top,.access-grid,.quota-cards,.quick-grid{grid-template-columns:1fr 1fr}
+    }
+    @media (max-width:720px){
+      .info-band,.matrix,.scenario-strip,.case-path,.kpi-grid,.center-top,.access-grid,.quota-cards,.quick-grid{grid-template-columns:1fr}
+    }
+
+  .home-uploaded{
+      --brand: #1B88EE;
+      --brand-2: #2F7BEC;
+      --brand-3: #5BB7FF;
+      --deep: #073A8A;
+      --deep-2: #061D48;
+      --ink: #102033;
+      --text: #344054;
+      --muted: #667085;
+      --light: #F6FAFF;
+      --soft: #EEF6FF;
+      --card: rgba(255, 255, 255, .82);
+      --line: rgba(27, 136, 238, .14);
+      --shadow: 0 28px 90px rgba(27, 101, 215, .13);
+      --radius: 28px;
+      --max: 1200px;
+    }
+.home-uploaded *{ box-sizing: border-box; }
+.home-uploaded{ scroll-behavior: smooth; }
+.home-uploaded{
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 2%, rgba(27,136,238,.18) 0, transparent 27%),
+        radial-gradient(circle at 88% 7%, rgba(91,183,255,.22) 0, transparent 28%),
+        linear-gradient(180deg, #F5FAFF 0%, #FFFFFF 38%, #F7FBFF 100%);
+      overflow-x: hidden;
+    }
+.home-uploaded::before{
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-image:
+        linear-gradient(rgba(27,136,238,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(27,136,238,.035) 1px, transparent 1px);
+      background-size: 54px 54px;
+      mask-image: linear-gradient(180deg, #000 0%, transparent 82%);
+      pointer-events: none;
+    }
+.home-uploaded a{ color: inherit; text-decoration: none; }
+.home-uploaded .wrap{ width: min(var(--max), calc(100% - 80px)); margin: 0 auto; }
+.home-uploaded .nav-shell{
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(24px);
+      background: rgba(247, 251, 255, .78);
+      border-bottom: 1px solid rgba(27,136,238,.1);
+    }
+.home-uploaded .nav{
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+.home-uploaded .brand{
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 850;
+      letter-spacing: -.2px;
+      white-space: nowrap;
+    }
+.home-uploaded .brand-mark{
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      position: relative;
+      background:
+        radial-gradient(circle at 31% 29%, #fff 0 11%, transparent 12%),
+        linear-gradient(135deg, #5BC1FF 0%, #1B88EE 45%, #0756C8 100%);
+      box-shadow: 0 14px 34px rgba(27,136,238,.28);
+    }
+.home-uploaded .brand-mark::after{
+      content: "";
+      position: absolute;
+      right: 7px;
+      bottom: 7px;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,.92);
+    }
+.home-uploaded .brand small{
+      display: block;
+      margin-top: 2px;
+      color: #7A8DA5;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .5px;
+    }
+.home-uploaded .links{
+      display: flex;
+      align-items: center;
+      gap: 25px;
+      color: #45556C;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+.home-uploaded .links a{ transition: color .22s; }
+.home-uploaded .links a:hover{ color: var(--brand); }
+.home-uploaded .nav-cta, .home-uploaded .btn-primary{
+      color: #fff;
+      background: linear-gradient(135deg, var(--brand), #0756C8);
+      box-shadow: 0 18px 36px rgba(27,136,238,.28);
+    }
+.home-uploaded .nav-cta{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 42px;
+      padding: 0 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+.home-uploaded section{ padding: 108px 0; position: relative; }
+.home-uploaded .hero{ padding: 82px 0 68px; min-height: 730px; }
+.home-uploaded .hero-grid{
+      display: grid;
+      grid-template-columns: 1.02fr .98fr;
+      align-items: center;
+      gap: 56px;
+    }
+.home-uploaded .eyebrow{
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      color: #0756C8;
+      font-size: 13px;
+      font-weight: 850;
+      background: rgba(255,255,255,.72);
+      border: 1px solid rgba(27,136,238,.12);
+      box-shadow: 0 10px 32px rgba(27,136,238,.08);
+    }
+.home-uploaded .eyebrow i{
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #12B981;
+      box-shadow: 0 0 0 6px rgba(18,185,129,.12);
+    }
+.home-uploaded h1{
+      margin: 24px 0 20px;
+      font-size: clamp(52px, 5vw, 76px);
+      line-height: 1.03;
+      letter-spacing: -2.8px;
+      font-weight: 900;
+    }
+.home-uploaded .gradient-text{
+      background: linear-gradient(100deg, #0B254C 0%, var(--brand) 50%, #6FC9FF 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+.home-uploaded .hero-sub{
+      max-width: 650px;
+      margin: 0 0 32px;
+      color: #516175;
+      font-size: 21px;
+      line-height: 1.7;
+    }
+.home-uploaded .hero-actions{
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 42px;
+    }
+.home-uploaded .btn{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      height: 52px;
+      padding: 0 24px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 850;
+      transition: transform .25s, box-shadow .25s;
+    }
+.home-uploaded .btn:hover{ transform: translateY(-2px); }
+.home-uploaded .btn-secondary{
+      color: #125AA6;
+      background: rgba(255,255,255,.82);
+      border: 1px solid rgba(27,136,238,.14);
+      box-shadow: 0 16px 38px rgba(27,136,238,.08);
+    }
+.home-uploaded .stats{
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      max-width: 740px;
+    }
+.home-uploaded .stat{
+      padding: 18px 16px 16px;
+      border-radius: 22px;
+      background: rgba(255,255,255,.76);
+      border: 1px solid rgba(27,136,238,.12);
+      box-shadow: 0 18px 40px rgba(27,136,238,.08);
+    }
+.home-uploaded .stat b{ display: block; color: #10284A; font-size: 30px; letter-spacing: -1px; }
+.home-uploaded .stat span{ display: block; margin-top: 6px; color: #74849A; font-size: 13px; }
+.home-uploaded .hero-visual{
+      position: relative;
+      min-height: 560px;
+      perspective: 1500px;
+    }
+.home-uploaded .halo{
+      position: absolute;
+      inset: 40px 10px auto auto;
+      width: 520px;
+      height: 520px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 38% 28%, rgba(255,255,255,.96) 0 9%, transparent 10%),
+        radial-gradient(circle, rgba(91,183,255,.36), rgba(27,136,238,.08) 57%, transparent 70%);
+      animation: float 6.5s ease-in-out infinite;
+    }
+.home-uploaded .console{
+      position: absolute;
+      top: 28px;
+      right: 4px;
+      width: 545px;
+      min-height: 500px;
+      padding: 26px;
+      border-radius: 38px;
+      background: linear-gradient(155deg, rgba(255,255,255,.9), rgba(238,247,255,.68));
+      border: 1px solid rgba(255,255,255,.82);
+      box-shadow: 0 34px 100px rgba(24,91,184,.2);
+      transform: rotateY(-8deg) rotateX(5deg);
+      overflow: hidden;
+    }
+.home-uploaded .console::before{
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent),
+        radial-gradient(circle at 100% 0%, rgba(27,136,238,.18), transparent 36%);
+      transform: translateX(-55%);
+      animation: shine 7s ease-in-out infinite;
+    }
+.home-uploaded .console-head{
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(27,136,238,.1);
+    }
+.home-uploaded .dots{ display:flex; gap:7px; }
+.home-uploaded .dots span{ width: 9px; height: 9px; border-radius: 50%; background: rgba(27,136,238,.28); }
+.home-uploaded .live{
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      color: #0756C8;
+      font-weight: 900;
+      letter-spacing: .08em;
+      background: rgba(27,136,238,.1);
+    }
+.home-uploaded .network{
+      position: relative;
+      height: 340px;
+      margin: 24px 0 16px;
+      border-radius: 30px;
+      background:
+        radial-gradient(circle at center, rgba(27,136,238,.12), transparent 46%),
+        linear-gradient(180deg, rgba(255,255,255,.62), rgba(255,255,255,.25));
+      border: 1px solid rgba(27,136,238,.1);
+      overflow: hidden;
+    }
+.home-uploaded .hub{
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 132px;
+      height: 132px;
+      border-radius: 38px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      color: #fff;
+      font-size: 30px;
+      line-height: 1;
+      font-weight: 950;
+      background: linear-gradient(135deg, #46B5FF, #0756C8);
+      box-shadow: 0 26px 60px rgba(27,136,238,.32);
+      z-index: 3;
+    }
+.home-uploaded .node{
+      position: absolute;
+      min-width: 96px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      color: #174B85;
+      font-size: 13px;
+      font-weight: 850;
+      background: rgba(255,255,255,.82);
+      border: 1px solid rgba(27,136,238,.12);
+      box-shadow: 0 16px 34px rgba(27,136,238,.12);
+      z-index: 2;
+    }
+.home-uploaded .node::before{
+      content: "";
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin-right: 7px;
+      border-radius: 50%;
+      background: var(--brand);
+    }
+.home-uploaded .n1{ left: 34px; top: 42px; }
+.home-uploaded .n2{ right: 34px; top: 54px; }
+.home-uploaded .n3{ left: 38px; bottom: 54px; }
+.home-uploaded .n4{ right: 38px; bottom: 44px; }
+.home-uploaded .n5{ left: 196px; top: 16px; }
+.home-uploaded .line{
+      position: absolute;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(27,136,238,.34), transparent);
+      transform-origin: left center;
+      z-index: 1;
+    }
+.home-uploaded .l1{ width: 190px; left: 116px; top: 94px; transform: rotate(20deg); }
+.home-uploaded .l2{ width: 168px; right: 108px; top: 112px; transform: rotate(158deg); }
+.home-uploaded .l3{ width: 180px; left: 116px; bottom: 106px; transform: rotate(-19deg); }
+.home-uploaded .l4{ width: 178px; right: 114px; bottom: 104px; transform: rotate(200deg); }
+.home-uploaded .code-card{
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+.home-uploaded .mini{
+      padding: 14px;
+      border-radius: 20px;
+      background: rgba(255,255,255,.7);
+      border: 1px solid rgba(27,136,238,.1);
+    }
+.home-uploaded .mini em{ display: block; color: #6D7D93; font-style: normal; font-size: 12px; margin-bottom: 8px; }
+.home-uploaded .bar{ height: 8px; border-radius: 999px; background: rgba(27,136,238,.12); overflow:hidden; }
+.home-uploaded .bar span{ display:block; height:100%; border-radius:inherit; background: linear-gradient(90deg, var(--brand), #79CFFF); }
+.home-uploaded .section-head{
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 48px;
+      margin-bottom: 34px;
+    }
+.home-uploaded .kicker{
+      margin-bottom: 12px;
+      color: var(--brand);
+      font-size: 12px;
+      font-weight: 950;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+.home-uploaded h2{
+      margin: 0;
+      font-size: clamp(34px, 3.4vw, 48px);
+      line-height: 1.16;
+      letter-spacing: -1.4px;
+      font-weight: 950;
+    }
+.home-uploaded .section-head p, .home-uploaded .lead{
+      margin: 0;
+      max-width: 520px;
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1.8;
+    }
+.home-uploaded .value-grid{
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+.home-uploaded .value-card, .home-uploaded .product-card, .home-uploaded .capability-panel, .home-uploaded .solution-card, .home-uploaded .case-card, .home-uploaded .news-card, .home-uploaded .milestone, .home-uploaded .footer-card, .home-uploaded .cta-panel, .home-uploaded .partner-card, .home-uploaded .doc-card{
+      background: var(--card);
+      border: 1px solid rgba(27,136,238,.12);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+.home-uploaded .value-card{
+      padding: 26px;
+      border-radius: 28px;
+      min-height: 212px;
+      transition: transform .25s, box-shadow .25s;
+    }
+.home-uploaded .value-card:hover, .home-uploaded .product-card:hover, .home-uploaded .solution-card:hover, .home-uploaded .case-card:hover, .home-uploaded .news-card:hover{ transform: translateY(-4px); box-shadow: 0 34px 100px rgba(27,101,215,.16); }
+.home-uploaded .icon{
+      width: 50px;
+      height: 50px;
+      border-radius: 17px;
+      display:grid;
+      place-items:center;
+      color:#fff;
+      font-size: 24px;
+      font-weight: 900;
+      background: linear-gradient(135deg, #64C7FF, #1B88EE 54%, #0756C8);
+      box-shadow: 0 16px 32px rgba(27,136,238,.22);
+    }
+.home-uploaded .value-card h3, .home-uploaded .product-card h3, .home-uploaded .solution-card h3, .home-uploaded .case-card h3, .home-uploaded .news-card h3{ margin: 18px 0 10px; font-size: 21px; letter-spacing: -.4px; }
+.home-uploaded .value-card p, .home-uploaded .product-card p, .home-uploaded .solution-card p, .home-uploaded .case-card p, .home-uploaded .news-card p{ margin:0; color:#64748B; line-height:1.75; font-size:15px; }
+.home-uploaded .trinity{ padding-top: 72px; }
+.home-uploaded .product-grid{
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+.home-uploaded .product-card{
+      position: relative;
+      padding: 30px;
+      border-radius: 32px;
+      min-height: 314px;
+      overflow: hidden;
+    }
+.home-uploaded .product-card::after{
+      content: "";
+      position: absolute;
+      inset: auto -54px -78px auto;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(91,183,255,.26), transparent 68%);
+    }
+.home-uploaded .tag-row{ display:flex; flex-wrap:wrap; gap:8px; margin-top:22px; }
+.home-uploaded .tag{
+      display:inline-flex;
+      padding:7px 10px;
+      border-radius:999px;
+      color:#145CA7;
+      font-size:12px;
+      font-weight:850;
+      background:rgba(27,136,238,.08);
+      border:1px solid rgba(27,136,238,.1);
+    }
+.home-uploaded .arch{
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+      align-items: center;
+      margin-top: 24px;
+      padding: 22px;
+      border-radius: 30px;
+      background:
+        linear-gradient(90deg, rgba(27,136,238,.06), rgba(91,183,255,.12), rgba(27,136,238,.06));
+      border: 1px solid rgba(27,136,238,.1);
+    }
+.home-uploaded .arch-step{
+      position: relative;
+      padding: 22px 18px;
+      border-radius: 24px;
+      background: rgba(255,255,255,.72);
+      border: 1px solid rgba(27,136,238,.12);
+      text-align: center;
+      color: #174B85;
+      font-weight: 900;
+    }
+.home-uploaded .arch-step span{ display:block; margin-top:8px; color:#73859B; font-size:13px; font-weight:650; }
+.home-uploaded .capabilities{
+      padding-top: 72px;
+    }
+.home-uploaded .capability-stack{ display:grid; gap: 22px; }
+.home-uploaded .capability-panel{
+      border-radius: 36px;
+      padding: 34px;
+      display: grid;
+      grid-template-columns: .9fr 1.1fr;
+      gap: 34px;
+      overflow:hidden;
+      position:relative;
+    }
+.home-uploaded .capability-panel::after{
+      content: "";
+      position:absolute;
+      right:-90px;
+      top:-110px;
+      width:300px;
+      height:300px;
+      border-radius:50%;
+      background: radial-gradient(circle, rgba(91,183,255,.2), transparent 68%);
+      pointer-events:none;
+    }
+.home-uploaded .capability-copy h3{
+      margin: 10px 0 14px;
+      font-size: 32px;
+      letter-spacing: -.9px;
+    }
+.home-uploaded .capability-copy p{ margin:0; color:#5F7087; line-height:1.85; font-size:16px; }
+.home-uploaded .feature-list{ display:grid; gap: 12px; margin: 24px 0 26px; }
+.home-uploaded .feature{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      color:#516175;
+      font-size:15px;
+      line-height:1.65;
+    }
+.home-uploaded .check{
+      flex:0 0 auto;
+      display:grid;
+      place-items:center;
+      width:22px;
+      height:22px;
+      margin-top:1px;
+      border-radius:50%;
+      color:#fff;
+      background:linear-gradient(135deg, #69C7FF, var(--brand));
+      font-size:12px;
+      font-weight:900;
+    }
+.home-uploaded .capability-visual{
+      position:relative;
+      min-height: 320px;
+      border-radius: 30px;
+      padding: 22px;
+      background:
+        radial-gradient(circle at 80% 20%, rgba(91,183,255,.18), transparent 36%),
+        linear-gradient(180deg, rgba(255,255,255,.74), rgba(244,250,255,.68));
+      border:1px solid rgba(27,136,238,.1);
+      overflow:hidden;
+    }
+.home-uploaded .visual-title{ display:flex; justify-content:space-between; align-items:center; color:#174B85; font-weight:900; font-size:14px; }
+.home-uploaded .visual-title span:last-child{ color:#8AA0B7; font-size:12px; letter-spacing:.08em; }
+.home-uploaded .tool-grid, .home-uploaded .skill-grid, .home-uploaded .agent-flow{
+      margin-top: 22px;
+      display:grid;
+      gap:12px;
+    }
+.home-uploaded .tool-grid{ grid-template-columns: repeat(2, 1fr); }
+.home-uploaded .tool-cell, .home-uploaded .skill-cell, .home-uploaded .flow-cell{
+      padding: 15px;
+      border-radius: 20px;
+      background: rgba(255,255,255,.76);
+      border: 1px solid rgba(27,136,238,.1);
+      color:#174B85;
+      font-size:14px;
+      font-weight:850;
+      box-shadow: 0 14px 30px rgba(27,136,238,.08);
+    }
+.home-uploaded .tool-cell small, .home-uploaded .skill-cell small, .home-uploaded .flow-cell small{ display:block; margin-top:5px; color:#7A8DA5; font-size:12px; font-weight:650; line-height:1.45; }
+.home-uploaded .skill-grid{ grid-template-columns: repeat(3, 1fr); }
+.home-uploaded .agent-flow{ grid-template-columns: repeat(4, 1fr); }
+.home-uploaded .flow-cell{ position:relative; text-align:center; }
+.home-uploaded .flow-cell:not(:last-child)::after{
+      content: "→";
+      position:absolute;
+      right:-13px;
+      top:50%;
+      transform:translateY(-50%);
+      color: var(--brand);
+      font-weight:900;
+    }
+.home-uploaded .solutions{
+      background:
+        radial-gradient(circle at 12% 0%, rgba(27,136,238,.1), transparent 30%),
+        linear-gradient(180deg, rgba(247,251,255,.65), rgba(255,255,255,.3));
+    }
+.home-uploaded .solution-grid{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap:18px;
+    }
+.home-uploaded .solution-card{ padding:26px; border-radius:30px; min-height:278px; }
+.home-uploaded .solution-card .role{
+      display:inline-flex;
+      align-items:center;
+      height:30px;
+      padding:0 10px;
+      border-radius:999px;
+      background:rgba(27,136,238,.08);
+      color:#145CA7;
+      font-size:12px;
+      font-weight:900;
+    }
+.home-uploaded .solution-card h3{ margin-top: 18px; }
+.home-uploaded .solution-card ul{ margin:18px 0 0; padding:0; list-style:none; display:grid; gap:10px; color:#65758B; font-size:14px; line-height:1.55; }
+.home-uploaded .solution-card li{ position:relative; padding-left:18px; }
+.home-uploaded .solution-card li::before{ content:""; position:absolute; left:0; top:.68em; width:7px; height:7px; border-radius:50%; background:var(--brand); }
+.home-uploaded .flagship-grid{
+      display:grid;
+      grid-template-columns: .95fr 1.05fr;
+      gap:24px;
+      align-items:stretch;
+    }
+.home-uploaded .flagship-panel{
+      border-radius: 38px;
+      padding: 36px;
+      color: #fff;
+      background:
+        radial-gradient(circle at 86% 12%, rgba(114,203,255,.34), transparent 34%),
+        linear-gradient(135deg, #0C4FB3, #061D48 86%);
+      box-shadow: 0 34px 100px rgba(7, 58, 138, .25);
+      overflow:hidden;
+      position:relative;
+    }
+.home-uploaded .flagship-panel h3{ margin:18px 0 12px; font-size:38px; letter-spacing:-1px; }
+.home-uploaded .flagship-panel p{ margin:0; max-width:520px; color:rgba(255,255,255,.78); line-height:1.85; font-size:16px; }
+.home-uploaded .phone{
+      position:relative;
+      margin:34px auto 0;
+      width:285px;
+      height:340px;
+      border-radius: 42px 42px 0 0;
+      background: linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,.08));
+      border: 1px solid rgba(255,255,255,.24);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 26px 70px rgba(0,0,0,.2);
+      padding: 22px;
+    }
+.home-uploaded .phone-card{
+      padding: 15px;
+      margin-bottom: 12px;
+      border-radius: 20px;
+      background: rgba(255,255,255,.16);
+      border: 1px solid rgba(255,255,255,.18);
+      color: rgba(255,255,255,.9);
+      font-size: 14px;
+      font-weight: 800;
+    }
+.home-uploaded .case-grid{ display:grid; grid-template-columns: repeat(2, 1fr); gap:18px; }
+.home-uploaded .case-card{ padding:28px; border-radius:30px; }
+.home-uploaded .case-card .meta{ color:var(--brand); font-size:12px; letter-spacing:.1em; font-weight:950; text-transform:uppercase; }
+.home-uploaded .partners-row{
+      display:grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap:14px;
+      margin-top: 26px;
+    }
+.home-uploaded .partner-card{
+      height: 92px;
+      border-radius: 24px;
+      display:grid;
+      place-items:center;
+      color:#174B85;
+      font-weight:900;
+      background: rgba(255,255,255,.76);
+    }
+.home-uploaded .ecosystem-map{
+      margin-top: 20px;
+      border-radius: 38px;
+      padding: 28px;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(27,136,238,.12), transparent 42%),
+        linear-gradient(180deg, rgba(255,255,255,.78), rgba(245,250,255,.72));
+      border: 1px solid rgba(27,136,238,.12);
+      box-shadow: var(--shadow);
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:18px;
+    }
+.home-uploaded .eco-card{ padding:24px; border-radius:28px; background:rgba(255,255,255,.72); border:1px solid rgba(27,136,238,.1); }
+.home-uploaded .eco-card strong{ display:block; font-size:20px; margin-bottom:10px; }
+.home-uploaded .eco-card span{ color:#65758B; line-height:1.7; font-size:14px; }
+.home-uploaded .practice-grid{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:20px;
+    }
+.home-uploaded .practice-grid .case-card{ min-height: 300px; }
+.home-uploaded .case-labels{ display:flex; gap:8px; flex-wrap:wrap; margin-top:20px; }
+.home-uploaded .case-label{ padding:7px 10px; border-radius:999px; background:rgba(27,136,238,.08); color:#145CA7; font-size:12px; font-weight:850; }
+.home-uploaded .timeline-section{
+      padding-bottom: 82px;
+      background:
+        radial-gradient(circle at 86% 0%, rgba(91,183,255,.14), transparent 34%),
+        linear-gradient(180deg, #F7FBFF, #FFFFFF);
+    }
+.home-uploaded .timeline{
+      position:relative;
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:18px;
+      margin-top:34px;
+    }
+.home-uploaded .milestone{
+      position:relative;
+      padding:26px;
+      border-radius:30px;
+      min-height:190px;
+    }
+.home-uploaded .milestone time{ display:block; color:var(--brand); font-size:14px; font-weight:950; margin-bottom:16px; }
+.home-uploaded .milestone p{ margin:0; color:#4E5F74; line-height:1.75; font-size:15px; }
+.home-uploaded .milestone.is-highlight{
+      background: linear-gradient(145deg, rgba(27,136,238,.95), rgba(7,86,200,.95));
+      color:#fff;
+    }
+.home-uploaded .milestone.is-highlight time, .home-uploaded .milestone.is-highlight p{ color:#fff; }
+.home-uploaded .news-grid{
+      display:grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap:18px;
+    }
+.home-uploaded .news-card{
+      border-radius: 30px;
+      padding: 28px;
+      min-height: 226px;
+    }
+.home-uploaded .news-card time{ color:#8AA0B7; font-size:13px; font-weight:750; }
+.home-uploaded .news-card h3{ font-size:21px; line-height:1.42; }
+.home-uploaded .news-card.featured{
+      color:#fff;
+      background:
+        radial-gradient(circle at 84% 10%, rgba(126,211,255,.34), transparent 36%),
+        linear-gradient(135deg, #0C58BF, #061D48);
+    }
+.home-uploaded .news-card.featured time, .home-uploaded .news-card.featured p{ color:rgba(255,255,255,.76); }
+.home-uploaded .docs-grid{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:18px;
+      margin-top: 28px;
+    }
+.home-uploaded .doc-card{
+      border-radius:28px;
+      padding:26px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:16px;
+    }
+.home-uploaded .doc-card strong{ display:block; font-size:18px; margin-bottom:6px; }
+.home-uploaded .doc-card span{ color:#75859A; font-size:14px; }
+.home-uploaded .doc-card i{ font-style:normal; color:var(--brand); font-size:24px; font-weight:900; }
+.home-uploaded .final-cta{ padding-top: 70px; }
+.home-uploaded .cta-panel{
+      position:relative;
+      overflow:hidden;
+      padding:44px;
+      border-radius:40px;
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:36px;
+      align-items:center;
+      background:
+        radial-gradient(circle at 88% 16%, rgba(91,183,255,.25), transparent 32%),
+        linear-gradient(135deg, rgba(255,255,255,.9), rgba(238,247,255,.72));
+    }
+.home-uploaded .cta-panel h2{ font-size: 42px; }
+.home-uploaded .cta-panel p{ margin:16px 0 0; color:#5D6E85; line-height:1.8; font-size:17px; }
+.home-uploaded .cta-actions{ display:flex; gap:12px; flex-wrap:wrap; justify-content:flex-end; }
+.home-uploaded footer{ padding: 54px 0 42px; }
+.home-uploaded .footer-card{ border-radius: 34px; padding: 36px; }
+.home-uploaded .footer-top{
+      display:grid;
+      grid-template-columns: 1.2fr repeat(5, 1fr);
+      gap:24px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid rgba(27,136,238,.1);
+    }
+.home-uploaded .footer-logo{ display:flex; align-items:center; gap:12px; font-weight:950; font-size:20px; margin-bottom:14px; }
+.home-uploaded .footer-slogan{ color:#5E6E83; line-height:1.75; max-width: 320px; }
+.home-uploaded .footer-col h5{ margin:0 0 16px; font-size:15px; color:#183557; }
+.home-uploaded .footer-col a, .home-uploaded .footer-col span{ display:block; color:#68788D; font-size:14px; margin:12px 0; }
+.home-uploaded .footer-bottom{ display:flex; justify-content:space-between; gap:16px; color:#8290A3; font-size:13px; padding-top:22px; }
+@keyframes float{ 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+@keyframes shine{ 0%, 45% { transform: translateX(-70%); opacity:0; } 60% { opacity:1; } 100% { transform: translateX(70%); opacity:0; } }
+@media (max-width: 1080px){.home-uploaded .wrap{ width: min(100% - 40px, var(--max)); }
+.home-uploaded .links{ display:none; }
+.home-uploaded .hero-grid, .home-uploaded .capability-panel, .home-uploaded .flagship-grid, .home-uploaded .cta-panel{ grid-template-columns: 1fr; }
+.home-uploaded .hero-visual{ min-height: 520px; }
+.home-uploaded .console{ left: 50%; right:auto; transform: translateX(-50%); }
+.home-uploaded .value-grid, .home-uploaded .solution-grid, .home-uploaded .partners-row{ grid-template-columns: repeat(2, 1fr); }
+.home-uploaded .product-grid, .home-uploaded .practice-grid, .home-uploaded .timeline, .home-uploaded .news-grid, .home-uploaded .docs-grid, .home-uploaded .ecosystem-map{ grid-template-columns: 1fr; }
+.home-uploaded .footer-top{ grid-template-columns: 1fr 1fr; }
+.home-uploaded .cta-actions{ justify-content:flex-start; }
+
+    }
+@media (max-width: 640px){.home-uploaded h1{ font-size: 45px; letter-spacing: -1.8px; }
+.home-uploaded .hero-sub{ font-size: 18px; }
+.home-uploaded .stats, .home-uploaded .value-grid, .home-uploaded .solution-grid, .home-uploaded .partners-row, .home-uploaded .case-grid, .home-uploaded .tool-grid, .home-uploaded .skill-grid, .home-uploaded .agent-flow, .home-uploaded .arch{ grid-template-columns: 1fr; }
+.home-uploaded .flow-cell:not(:last-child)::after{ display:none; }
+.home-uploaded .console{ width: 100%; }
+.home-uploaded .section-head{ display:block; }
+.home-uploaded .section-head p{ margin-top:14px; }
+.home-uploaded .footer-top{ grid-template-columns: 1fr; }
+.home-uploaded .footer-bottom{ flex-direction:column; }
+
+    }
+
+  
+.home-uploaded{
+  position:relative;
+  isolation:isolate;
+  margin:-54px 0 0;
+  color:var(--ink);
+  background:
+    radial-gradient(circle at 12% 2%, rgba(27,136,238,.18) 0, transparent 27%),
+    radial-gradient(circle at 88% 7%, rgba(91,183,255,.22) 0, transparent 28%),
+    linear-gradient(180deg, #F5FAFF 0%, #FFFFFF 38%, #F7FBFF 100%);
+  border-radius:0;
+  overflow:hidden;
+}
+.home-uploaded::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background-image:
+    linear-gradient(rgba(27,136,238,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(27,136,238,.035) 1px, transparent 1px);
+  background-size:54px 54px;
+  mask-image:linear-gradient(180deg, #000 0%, transparent 82%);
+  pointer-events:none;
+}
+.home-uploaded .nav-shell{display:none!important;}
+.home-uploaded main{display:block;}
+.home-uploaded footer{display:block;}
+.home-uploaded .btn,
+.home-uploaded .nav-cta{
+  cursor:pointer;
+}
+@media (max-width:720px){
+  .home-uploaded{margin:-34px 0 0;}
+}
+
+  </style>
+</head>
+
+<body>
+  <div class="bg-grid"></div>
+  <div class="orb o1"></div>
+  <div class="orb o2"></div>
+
+  <div class="app">
+    <nav class="nav">
+      <div class="container nav-inner">
+        <div class="brand" onclick="go('home')">
+          <span class="brand-mark"></span>
+          <span>盈米AI开放平台</span>
+        </div>
+        <div class="nav-menu" id="mainNav">
+          <a href="#home" data-page="home">首页</a>
+          <a href="#mcp" data-page="mcp">盈米MCP</a>
+          <a href="#skills" data-page="skills">盈米Skills</a>
+          <a href="#cases" data-page="cases">客户案例</a>
+          <a href="#center" data-page="center">个人中心</a>
+          <a href="#subscription" data-page="subscription">个人订阅</a>
+        </div>
+        <div class="nav-actions">
+          <button class="btn soft small" onclick="copyCurrentLink()">复制链接</button>
+          <button class="btn primary small" onclick="go('subscription')">开通服务</button>
+        </div>
+      </div>
+    </nav>
+
+    <main>
+      <!-- 首页：替换为上传的 light 优化框架版本 -->
+      <div class="page active" id="page-home">
+        <div class="home-uploaded">
+<main id="home-top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow"><i></i> MCP · Skills · Agent 金融 AI 基础设施</div>
+          <h1>构建 AI 连接<br><span class="gradient-text">金融世界的基础设施</span></h1>
+          <p class="hero-sub">金融生产力，就此进化。以盈米 MCP、Skills 与智能体能力为核心，帮助金融机构、模型平台与开发者安全接入金融数据、投顾服务与智能应用能力。</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#home-contact">开通服务 →</a>
+            <a class="btn btn-secondary" href="#home-products">了解平台能力</a>
+          </div>
+          <div class="stats" aria-label="平台数据">
+            <div class="stat"><b>6062</b><span>总用户数</span></div>
+            <div class="stat"><b>381</b><span>服务金融机构</span></div>
+            <div class="stat"><b>80+</b><span>开放能力</span></div>
+            <div class="stat"><b>8.4M+</b><span>累计调用量</span></div>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-label="AI 金融连接拓扑图">
+          <div class="halo"></div>
+          <div class="console">
+            <div class="console-head">
+              <div class="dots"><span></span><span></span><span></span></div>
+              <div class="live">MCP SERVER ONLINE</div>
+            </div>
+            <div class="network">
+              <div class="hub">YM<br>MCP</div>
+              <div class="node n1">基金数据</div>
+              <div class="node n2">账户诊断</div>
+              <div class="node n3">投顾服务</div>
+              <div class="node n4">内容合规</div>
+              <div class="node n5">智能体</div>
+              <div class="line l1"></div><div class="line l2"></div><div class="line l3"></div><div class="line l4"></div>
+            </div>
+            <div class="code-card">
+              <div class="mini"><em>工具调用稳定性</em><div class="bar"><span style="width:92%"></span></div></div>
+              <div class="mini"><em>金融能力覆盖</em><div class="bar"><span style="width:86%"></span></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="home-value">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Platform Value</div>
+            <h2>让 AI 真正进入<br>金融生产流程</h2>
+          </div>
+          <p>从“模型会回答”到“任务能完成”，盈米 AI 开放平台把金融数据、专业工具、业务流程与安全合规能力连接起来，帮助金融机构更快构建可落地的 AI 应用。</p>
+        </div>
+        <div class="value-grid">
+          <article class="value-card">
+            <div class="icon">01</div>
+            <h3>标准接入</h3>
+            <p>通过 MCP 统一连接金融数据、工具和服务能力，降低不同系统之间的集成复杂度。</p>
+          </article>
+          <article class="value-card">
+            <div class="icon">02</div>
+            <h3>专业沉淀</h3>
+            <p>将基金分析、组合诊断、内容合规、数据可视化等能力封装为可复用 Skills。</p>
+          </article>
+          <article class="value-card">
+            <div class="icon">03</div>
+            <h3>场景闭环</h3>
+            <p>通过智能体完成账户分析、市场解读、资产规划、内容生成等真实金融任务。</p>
+          </article>
+          <article class="value-card">
+            <div class="icon">04</div>
+            <h3>安全合规</h3>
+            <p>兼顾权限控制、内容审查、调用治理与稳定服务，满足金融机构级应用要求。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="home-products" class="trinity">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Core Architecture</div>
+            <h2>打造金融 AI 的三驾马车</h2>
+          </div>
+          <p>从底层协议到专业工具，再到智能体应用，构建全链路金融智能基础设施。</p>
+        </div>
+        <div class="product-grid">
+          <article class="product-card">
+            <div class="icon">M</div>
+            <h3>盈米 MCP</h3>
+            <p>连接模型与金融数据、服务能力的标准协议入口，让模型稳定访问盈米金融工具。</p>
+            <div class="tag-row"><span class="tag">协议接入</span><span class="tag">金融工具</span><span class="tag">数据实时</span><span class="tag">安全治理</span></div>
+          </article>
+          <article class="product-card">
+            <div class="icon">S</div>
+            <h3>盈米 Skills</h3>
+            <p>将金融知识、业务流程、内容生产与合规审查能力封装为可复用的 AI 技能。</p>
+            <div class="tag-row"><span class="tag">基金分析</span><span class="tag">组合诊断</span><span class="tag">内容合规</span><span class="tag">数据可视化</span></div>
+          </article>
+          <article class="product-card">
+            <div class="icon">A</div>
+            <h3>盈米智能体</h3>
+            <p>面向真实金融场景，组合模型、工具、记忆和流程，完成任务闭环与持续陪伴。</p>
+            <div class="tag-row"><span class="tag">账户诊断</span><span class="tag">市场解读</span><span class="tag">资产规划</span><span class="tag">陪伴服务</span></div>
+          </article>
+        </div>
+        <div class="arch" aria-label="三驾马车架构">
+          <div class="arch-step">MCP 标准连接<span>数据 / 工具 / 服务</span></div>
+          <div class="arch-step">Skills 专业封装<span>知识 / 流程 / 合规</span></div>
+          <div class="arch-step">Agent 场景闭环<span>理解 / 调用 / 输出</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="capabilities" aria-label="产品能力详解">
+      <div class="wrap capability-stack">
+        <article id="home-mcp" class="capability-panel">
+          <div class="capability-copy">
+            <div class="kicker">Yingmi MCP</div>
+            <h3>把金融能力，标准化接入 AI 世界</h3>
+            <p>MCP（Model Context Protocol）是连接 AI 模型与外部数据、服务能力的开放标准。盈米 MCP 面向金融场景，提供统一的标准化接入协议，帮助模型安全、稳定地访问盈米的数据与服务能力。</p>
+            <div class="feature-list">
+              <div class="feature"><span class="check">✓</span><span>预置 72 项金融专用工具，覆盖五大类数据与服务能力。</span></div>
+              <div class="feature"><span class="check">✓</span><span>统一协议完成接入，开箱即用，数据实时更新。</span></div>
+              <div class="feature"><span class="check">✓</span><span>兼顾权限控制与安全合规，帮助机构更低成本地接入。</span></div>
+            </div>
+            <div class="hero-actions"><a class="btn btn-primary" href="#home-contact">了解盈米 MCP</a><a class="btn btn-secondary" href="#home-docs">查看 MCP 文档</a></div>
+          </div>
+          <div class="capability-visual">
+            <div class="visual-title"><span>MCP Tool Matrix</span><span>72 TOOLS</span></div>
+            <div class="tool-grid">
+              <div class="tool-cell">基金数据<small>净值、持仓、评级、风险指标</small></div>
+              <div class="tool-cell">账户诊断<small>持仓结构、风险暴露、配置偏离</small></div>
+              <div class="tool-cell">投顾服务<small>组合策略、方案匹配、再平衡</small></div>
+              <div class="tool-cell">资讯信号<small>市场动态、情绪变化、策略信号</small></div>
+              <div class="tool-cell">内容合规<small>风险提示、话术检测、审查辅助</small></div>
+              <div class="tool-cell">平台接入<small>Openclaw、Coze、自有系统</small></div>
+            </div>
+          </div>
+        </article>
+
+        <article id="home-skills" class="capability-panel">
+          <div class="capability-copy">
+            <div class="kicker">Yingmi Skills</div>
+            <h3>把金融专业能力，封装成可复用的 AI 技能</h3>
+            <p>盈米 Skills 面向金融业务流程，把投研分析、组合诊断、内容生成、合规审查等专业能力沉淀成可调用、可复用、可组合的技能模块。</p>
+            <div class="feature-list">
+              <div class="feature"><span class="check">✓</span><span>帮助业务团队减少重复劳动，提升内容、投研、运营与服务效率。</span></div>
+              <div class="feature"><span class="check">✓</span><span>可被智能体调用，也可嵌入机构内部工作流与内容生产流程。</span></div>
+              <div class="feature"><span class="check">✓</span><span>沉淀金融专业判断标准，形成可规模化使用的 AI 能力资产。</span></div>
+            </div>
+            <div class="hero-actions"><a class="btn btn-primary" href="#home-contact">查看 Skills 能力</a><a class="btn btn-secondary" href="#home-docs">获取 Skills 文档</a></div>
+          </div>
+          <div class="capability-visual">
+            <div class="visual-title"><span>Financial Skills Library</span><span>REUSABLE</span></div>
+            <div class="skill-grid">
+              <div class="skill-cell">基金分析专家<small>基金解读与对比</small></div>
+              <div class="skill-cell">组合诊断师<small>结构与风险分析</small></div>
+              <div class="skill-cell">智能选基助手<small>需求筛选与辅助配置</small></div>
+              <div class="skill-cell">市场早报生成器<small>资讯聚合与内容草稿</small></div>
+              <div class="skill-cell">投顾内容工坊<small>运营与知识服务</small></div>
+              <div class="skill-cell">内容合规审查<small>风险识别与审查辅助</small></div>
+            </div>
+          </div>
+        </article>
+
+        <article id="home-agent" class="capability-panel">
+          <div class="capability-copy">
+            <div class="kicker">Yingmi Agent</div>
+            <h3>让 AI 从工具调用，走向任务闭环</h3>
+            <p>盈米智能体面向真实金融场景，组合模型、工具、Skills、记忆与工作流，围绕账户分析、市场解读、资产规划等任务形成可持续服务能力。</p>
+            <div class="feature-list">
+              <div class="feature"><span class="check">✓</span><span>理解用户问题，拆解复杂任务，并选择合适工具与技能完成分析。</span></div>
+              <div class="feature"><span class="check">✓</span><span>结合账户、偏好、历史行为与市场信息，输出更贴近场景的结果。</span></div>
+              <div class="feature"><span class="check">✓</span><span>支持从诊断、建议、报告到陪伴服务的任务闭环。</span></div>
+            </div>
+            <div class="hero-actions"><a class="btn btn-primary" href="#home-contact">了解智能体方案</a></div>
+          </div>
+          <div class="capability-visual">
+            <div class="visual-title"><span>Agent Workflow</span><span>CLOSED LOOP</span></div>
+            <div class="agent-flow">
+              <div class="flow-cell">意图识别<small>理解问题与目标</small></div>
+              <div class="flow-cell">调用 MCP<small>连接数据与服务</small></div>
+              <div class="flow-cell">调用 Skills<small>完成专业分析</small></div>
+              <div class="flow-cell">风险校验<small>输出合规结果</small></div>
+            </div>
+            <div class="tool-grid" style="margin-top:18px;">
+              <div class="tool-cell">持续陪伴<small>市场变化、账户变化、任务触发</small></div>
+              <div class="tool-cell">结果生成<small>诊断建议、分析报告、操作路径</small></div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="home-solutions" class="solutions">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Solutions</div>
+            <h2>为不同金融 AI 场景<br>提供开放能力</h2>
+          </div>
+          <p>清晰对应不同合作对象的接入诉求，让访问者更快判断“我适不适合接入、该从哪里开始”。</p>
+        </div>
+        <div class="solution-grid">
+          <article class="solution-card">
+            <span class="role">金融机构</span>
+            <h3>建设 AI 投顾与服务能力</h3>
+            <p>快速构建账户诊断、资产规划、内容生产、客服辅助等金融 AI 应用。</p>
+            <ul><li>MCP + Skills + 智能体</li><li>机构级安全与合规治理</li><li>真实投资场景沉淀</li></ul>
+          </article>
+          <article class="solution-card">
+            <span class="role">模型平台</span>
+            <h3>丰富金融工具生态</h3>
+            <p>将专业金融数据与投顾能力接入平台生态，增强模型在金融场景的可用性。</p>
+            <ul><li>MCP Server 接入</li><li>插件 / 工具 / API 能力</li><li>生态平台联合共建</li></ul>
+          </article>
+          <article class="solution-card">
+            <span class="role">开发者团队</span>
+            <h3>快速调用金融能力</h3>
+            <p>通过文档、示例与测试环境，低成本完成金融工具接入与智能应用开发。</p>
+            <ul><li>接入指南与工具示例</li><li>金融能力快速验证</li><li>自有系统集成</li></ul>
+          </article>
+          <article class="solution-card">
+            <span class="role">企业内部团队</span>
+            <h3>提升业务生产效率</h3>
+            <p>将 AI 嵌入投研、运营、客服、内容与合规流程，推动组织生产力升级。</p>
+            <ul><li>内部 Skills 工作流</li><li>智能体任务编排</li><li>业务流程自动化</li></ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="home-flagship">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Flagship Case</div>
+            <h2>旗舰产品：AI 小顾</h2>
+          </div>
+          <p>AI 小顾是平台能力落地的代表样板，基于 MCP、Skills 与 Agent 能力，面向真实投资场景提供持续陪伴式服务。</p>
+        </div>
+        <div class="flagship-grid">
+          <article class="flagship-panel">
+            <div class="eyebrow" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.16);box-shadow:none;"><i></i> QIEMAN AI ADVISOR</div>
+            <h3>让用户更高效地理解市场、管理资产与辅助决策</h3>
+            <p>围绕账户分析、市场解读、资产规划等任务，AI 小顾把平台底层能力转化为用户可感知的陪伴式服务。</p>
+            <div class="phone" aria-hidden="true">
+              <div class="phone-card">账户深度诊断</div>
+              <div class="phone-card">市场情绪解读</div>
+              <div class="phone-card">资产规划辅助</div>
+              <div class="phone-card">持续陪伴服务</div>
+            </div>
+          </article>
+          <div class="case-grid">
+            <article class="case-card"><div class="meta">Capability</div><h3>账户深度诊断</h3><p>结合账户与持仓信息，识别风险结构、配置偏离与潜在问题，并给出分析建议。</p></article>
+            <article class="case-card"><div class="meta">Capability</div><h3>市场情绪解读</h3><p>聚合市场资讯与信号变化，帮助用户更快把握市场动态，理解资产表现背后的原因。</p></article>
+            <article class="case-card"><div class="meta">Entry</div><h3>下载且慢 APP</h3><p>通过且慢 APP 体验 AI 小顾，让平台能力进入真实投资陪伴场景。</p><div class="tag-row"><span class="tag">立即体验</span></div></article>
+            <article class="case-card"><div class="meta">Platform</div><h3>平台能力样板</h3><p>AI 小顾验证了 MCP、Skills 与智能体在财富管理场景中的组合价值。</p></article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="home-ecosystem">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Ecosystem</div>
+            <h2>开放连接主流 AI 生态平台</h2>
+          </div>
+          <p>盈米 AI 开放平台持续接入主流 AI 平台与金融业务场景，共建开放、可信、可落地的金融 AI 生态。</p>
+        </div>
+        <div class="partners-row">
+          <div class="partner-card">阿里云百炼</div>
+          <div class="partner-card">火山引擎</div>
+          <div class="partner-card">百度搜索</div>
+          <div class="partner-card">百度智能云</div>
+          <div class="partner-card">腾讯云</div>
+        </div>
+        <div class="ecosystem-map">
+          <div class="eco-card"><strong>云与模型平台</strong><span>联合模型平台和云生态，把金融专业工具接入更广泛的 AI 应用环境。</span></div>
+          <div class="eco-card"><strong>搜索与内容生态</strong><span>连接资讯、内容与知识服务，提升金融内容理解和生成效率。</span></div>
+          <div class="eco-card"><strong>金融业务生态</strong><span>联动盈米基金、且慢、蜂鸟、啟明等业务入口，沉淀真实场景能力。</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="home-cases">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Practice Cases</div>
+            <h2>客户案例与实践场景</h2>
+          </div>
+          <p>从 C 端智能投顾到 B 端平台接入，再到金融内容生产与合规审查，展示平台能力的真实落地路径。</p>
+        </div>
+        <div class="practice-grid">
+          <article class="case-card">
+            <div class="meta">C-end Product</div>
+            <h3>且慢 AI 小顾</h3>
+            <p>面向 C 端用户提供账户分析、市场解读、资产规划与投资陪伴服务。</p>
+            <div class="case-labels"><span class="case-label">MCP</span><span class="case-label">Skills</span><span class="case-label">Agent</span></div>
+          </article>
+          <article class="case-card">
+            <div class="meta">Platform Access</div>
+            <h3>MCP 接入主流 AI 平台</h3>
+            <p>通过 MCP Server 将金融能力输出到阿里云百炼、扣子、火山引擎等主流平台。</p>
+            <div class="case-labels"><span class="case-label">MCP Server</span><span class="case-label">生态共建</span></div>
+          </article>
+          <article class="case-card">
+            <div class="meta">Workflow</div>
+            <h3>内容合规审查 Skill</h3>
+            <p>面向金融内容生产流程，辅助识别风险表述、补充风险提示，降低合规压力。</p>
+            <div class="case-labels"><span class="case-label">内容生产</span><span class="case-label">合规审查</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="home-milestones" class="timeline-section">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Milestones</div>
+            <h2>关键里程碑</h2>
+          </div>
+          <p>首页仅保留最能体现平台可信度与发展节奏的关键节点，其余历史内容可进入完整发展历程页。</p>
+        </div>
+        <div class="timeline">
+          <article class="milestone"><time>2024年5月</time><p>盈米推出面向大众客户的 AI 应用，且慢 AI 小顾。</p></article>
+          <article class="milestone is-highlight"><time>2025年4月</time><p>盈米推出财富管理行业 MCP Server，通过 MCP 对外输出核心投顾等专业能力。</p></article>
+          <article class="milestone"><time>2025年7月</time><p>盈米基金与阿里云达成 AI 全栈战略合作。</p></article>
+          <article class="milestone"><time>2025年9月</time><p>盈米基金与阿里云联合发布理财智能体评测集和投顾智能体模型。</p></article>
+          <article class="milestone"><time>2026年2月</time><p>且慢 AI 小顾升级 2.0，接入 MCP 与智能体生态，打破数据与决策壁垒。</p></article>
+          <article class="milestone is-highlight"><time>2026年4月</time><p>盈米 MCP 服务入选工信部“AI产业创新场景应用案例”。</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="home-news">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="kicker">News</div>
+            <h2>盈米最新动态</h2>
+          </div>
+          <p>持续关注 AI 开放平台、智能投顾与金融科技生态的最新进展。</p>
+        </div>
+        <div class="news-grid">
+          <article class="news-card featured">
+            <time>2026-04-09</time>
+            <h3>盈米基金 MCP 服务入选工信部 AI 产业创新场景应用案例</h3>
+            <p>财富管理领域 AI 应用案例，进一步验证盈米 MCP 在金融 AI 场景中的落地价值。</p>
+          </article>
+          <article class="news-card">
+            <time>2026-02-12</time>
+            <h3>从“财富管理+AI”到“AI 原生”，且慢开启智能投顾 2.0</h3>
+            <p>AI 小顾升级，接入多元模型矩阵、MCP 与智能体生态。</p>
+          </article>
+          <article class="news-card">
+            <time>2026-01-13</time>
+            <h3>盈米 AI 再获殊荣，连续 7 年蝉联毕马威中国金融科技双 50 榜单</h3>
+            <p>金融科技能力与 AI 实践持续获得行业认可。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="home-docs" style="padding-top: 48px;">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Documentation</div>
+            <h2>文档中心</h2>
+          </div>
+          <p>为开发者、平台方与机构团队提供接入指南、能力说明与示例参考。</p>
+        </div>
+        <div class="docs-grid">
+          <a class="doc-card" href="#home-contact"><span><strong>MCP 文档</strong><span>协议说明、工具列表、接入配置</span></span><i>→</i></a>
+          <a class="doc-card" href="#home-contact"><span><strong>Skills 文档</strong><span>技能说明、调用方式、场景示例</span></span><i>→</i></a>
+          <a class="doc-card" href="#home-contact"><span><strong>接入指南</strong><span>开通流程、技术支持、商务合作</span></span><i>→</i></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="final-cta" id="home-contact">
+      <div class="wrap">
+        <div class="cta-panel">
+          <div>
+            <div class="kicker">Get Started</div>
+            <h2>准备好接入盈米 AI 开放平台了吗？</h2>
+            <p>无论是接入 MCP、使用金融 Skills，还是共建智能体应用，我们都可以为你提供开放能力、技术文档与合作支持。</p>
+          </div>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="mailto:oap@yingmi.cn">开通服务</a>
+            <a class="btn btn-secondary" href="mailto:oap@yingmi.cn">商务合作</a>
+            <a class="btn btn-secondary" href="#home-docs">查看文档</a>
+            <a class="btn btn-secondary" href="mailto:oap@yingmi.cn">加入用户交流群</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-card">
+      <div class="footer-top">
+        <div>
+          <div class="footer-logo"><span class="brand-mark"></span>盈米AI开放平台</div>
+          <div class="footer-slogan">构建 AI 连接金融世界的基础设施，让金融机构更快进入 AI 原生生产力时代。</div>
+        </div>
+        <div class="footer-col"><h5>产品服务</h5><a href="#home-mcp">盈米 MCP</a><a href="#home-skills">盈米 Skills</a><a href="#home-agent">盈米智能体</a></div>
+        <div class="footer-col"><h5>文档支持</h5><a href="#home-docs">MCP 文档</a><a href="#home-docs">Skills 文档</a><a href="#home-docs">接入指南</a><a href="#home-contact">常见问题</a></div>
+        <div class="footer-col"><h5>生态合作</h5><a href="#home-cases">客户案例</a><a href="#home-ecosystem">合作伙伴</a><a href="#home-news">最新动态</a></div>
+        <div class="footer-col"><h5>关联网站</h5><a>盈米基金</a><a>且慢</a><a>蜂鸟</a><a>啟明</a></div>
+        <div class="footer-col"><h5>联系我们</h5><span>邮箱：oap@yingmi.cn</span><a href="mailto:oap@yingmi.cn">商务合作</a><a href="mailto:oap@yingmi.cn">用户交流群</a></div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Yingmi Fund. All rights reserved.</span>
+        <span>AI Open Platform · Financial AI Infrastructure</span>
+      </div>
+    </div>
+  </footer>
+
+        </div>
+      </div>
+
+      <!-- MCP -->
+      <div class="page" id="page-mcp">
+        <header class="sub-hero">
+          <div class="container panel sub-hero-card">
+            <div class="sub-hero-grid">
+              <div>
+                <div class="eyebrow"><span class="dot"></span> 盈米 MCP</div>
+                <h1>面向金融场景的<br><span class="grad">标准化能力接入入口</span></h1>
+                <p class="lead">一键接入盈米全类目数据与服务，通过统一协议完成接入，开箱即用，数据实时更新，适合模型平台、金融机构、开发者与自有系统快速接入。</p>
+                <div class="actions-row"><button class="btn primary" onclick="go('subscription')">开通服务</button><button class="btn" onclick="scrollToBlock('mcp-tools')">查看工具目录</button><button class="btn soft" onclick="scrollToBlock('mcp-guide')">接入指南</button></div>
+                <div class="metric-grid">
+                  <div class="metric"><strong>6062</strong><span>服务总人数</span></div>
+                  <div class="metric"><strong>8.4M+</strong><span>总调用次数</span></div>
+                  <div class="metric"><strong>69</strong><span>API 接口</span></div>
+                </div>
+              </div>
+              <div class="visual-canvas" style="min-height:360px">
+                <div class="node n1">基金数据</div><div class="node n2">投研服务</div><div class="node n3">投顾服务</div><div class="node n4">通用服务</div><div class="node n5">MCP Server</div>
+                <div class="flow-line l1"></div><div class="flow-line l2"></div><div class="flow-line l3"></div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <section class="block">
+          <div class="container">
+            <div class="section-head">
+              <div><h2>盈米 MCP 是什么</h2><p class="section-desc">它是 AI 模型进入金融业务场景的标准化通道，解决“模型如何安全调用金融能力”的问题。</p></div>
+            </div>
+            <div class="grid-3">
+              <div class="card"><div class="icon">定</div><h3>MCP 的定位</h3><p>MCP 是连接 AI 模型与外部数据、服务能力的开放标准，可帮助模型安全、稳定地访问盈米的金融数据与服务能力。</p></div>
+              <div class="card"><div class="icon">人</div><h3>适合什么类型用户</h3><p>适合希望将金融数据与服务能力接入自有平台、工作流或智能应用中的技术团队、AI 产品经理与量化研究团队。</p></div>
+              <div class="card"><div class="icon">接</div><h3>为什么用 MCP</h3><p>统一协议完成接入，开箱即用，数据实时更新，兼顾权限控制与安全合规，帮助机构更低成本地接入金融 AI 能力。</p></div>
+            </div>
+            <div class="info-band">
+              <div class="info-pill"><b>统一协议</b><span>一次接入即可访问多类金融数据与投顾服务，降低接口碎片化成本。</span></div>
+              <div class="info-pill"><b>实时数据</b><span>行情、基金、持仓、资讯等能力持续更新，减少人工维护成本。</span></div>
+              <div class="info-pill"><b>权限治理</b><span>通过平台 Key、访问范围、配额限制与审计统计建立机构级管理能力。</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="block">
+          <div class="container">
+            <div class="section-head"><div><h2>能力全景</h2><p class="section-desc">围绕金融数据、投研、投顾、内容与通用服务，形成完整工具地图。</p></div></div>
+            <div class="matrix">
+              <div class="matrix-card"><strong>35</strong><h3>金融数据</h3><p>基金基础信息、净值、持仓、行情、市场热度与风险收益指标。</p></div>
+              <div class="matrix-card"><strong>13</strong><h3>投研服务</h3><p>基金诊断、热门基金、风险分析、经理观点与市场研究素材。</p></div>
+              <div class="matrix-card"><strong>5</strong><h3>通用服务</h3><p>时间、PDF、图表渲染、格式转换等高频基础能力。</p></div>
+              <div class="matrix-card"><strong>11</strong><h3>投顾服务</h3><p>资产配置、账户诊断、目标测算、现金流规划与方案生成。</p></div>
+              <div class="matrix-card"><strong>5</strong><h3>投顾内容</h3><p>投教内容、市场解读、合规辅助与面向客户的内容生产。</p></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="block">
+          <div class="container">
+            <div class="section-head"><div><h2>适用场景</h2><p class="section-desc">快速接入盈米金融数据与外部平台工作流。</p></div></div>
+            <div class="scenario-strip">
+              <div class="scenario"><div class="num">SCENE 01</div><h3>标准化接入盈米 Skills</h3><p>通过 MCP 协议统一接入基金、行情、持仓等数据，无需逐个对接 API。</p></div>
+              <div class="scenario"><div class="num">SCENE 02</div><h3>接入外部平台或工作流</h3><p>一键配置到 Openclaw、Coze、Dify 或自有系统中，让模型快速获得金融数据能力。</p></div>
+              <div class="scenario"><div class="num">SCENE 03</div><h3>构建金融问答与搜索</h3><p>提升产品信息查询、基金业绩、风险指标与市场解释的准确性和可追溯性。</p></div>
+              <div class="scenario"><div class="num">SCENE 04</div><h3>支撑智能体任务闭环</h3><p>为账户诊断、资产规划、报告生成和投顾陪伴提供稳定数据底座。</p></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="block" id="mcp-tools">
+          <div class="container">
+            <div class="section-head"><div><h2>工具目录</h2><p class="section-desc">69 个 MCP 工具，覆盖金融数据、投研服务、通用服务、投顾服务、投顾内容。支持搜索、分类筛选、排序和详情查看。</p></div></div>
+            <div class="tool-layout">
+              <aside class="side-filter" id="mcpCategory"></aside>
+              <div>
+                <div class="toolbar">
+                  <div class="search">⌕ <input id="mcpSearch" placeholder="搜索 MCP 工具，例如：搜索基金、财经资讯"/></div>
+                  <select class="select" id="mcpSort"><option value="calls">按调用量排序</option><option value="name">按名称排序</option></select>
+                </div>
+                <div class="tabs" id="mcpSubCats" style="margin-bottom:16px"></div>
+                <div class="tool-grid" id="mcpList"></div>
+                <div class="pagination" id="mcpPages"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="block" id="mcp-guide">
+          <div class="container">
+            <div class="section-head"><div><h2>接入与配置示例</h2><p class="section-desc">开通服务后，可在个人中心复制服务地址、认证方式与安装配置。</p></div></div>
+            <div class="grid-2">
+              <div class="light-callout">
+                <h3>外部平台接入方式</h3>
+                <div class="list">
+                  <div class="list-item"><span class="check">✓</span><span>支持龙虾、Coze、Dify、Cursor 等外部平台同步配置。</span></div>
+                  <div class="list-item"><span class="check">✓</span><span>通过统一平台 Key 完成认证，避免多套账号与多接口配置。</span></div>
+                  <div class="list-item"><span class="check">✓</span><span>可在个人中心查看调用统计、配额消耗与工具启用状态。</span></div>
+                </div>
+                <div class="actions-row"><button class="btn primary" onclick="go('center')">进入个人中心</button><button class="btn" onclick="go('subscription')">开通服务</button></div>
+              </div>
+              <div class="code-box">
+<pre>{
+  "mcpServers": {
+    "yingmi": {
+      "url": "https://oap.yingmi.cn/mcp",
+      "headers": {
+        "Authorization": "Bearer ${YOUR_PLATFORM_KEY}"
+      },
+      "capabilities": ["fund-data", "advisor", "content"]
+    }
+  }
+}</pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="block">
+          <div class="container">
+            <div class="section-head"><div><h2>接入流程</h2><p class="section-desc">从申请开通到外部平台配置，四步完成接入。</p></div></div>
+            <div class="flow-steps" id="mcpSteps"></div>
+          </div>
+        </section>
+
+        <section class="block">
+          <div class="container">
+            <div class="section-head"><div><h2>安全与合规</h2><p class="section-desc">面向金融机构场景，兼顾接入效率、权限管理与内容安全。</p></div></div>
+            <div class="grid-3">
+              <div class="card"><div class="icon">权</div><h3>访问范围控制</h3><p>平台 Key 绑定开通范围，可区分 MCP 数据协议访问、Skills 调用资格与外部平台同步权限。</p></div>
+              <div class="card"><div class="icon">额</div><h3>配额与并发管理</h3><p>按套餐或机构服务等级配置每日调用上限、QPS 与高峰期优先级。</p></div>
+              <div class="card"><div class="icon">审</div><h3>调用审计统计</h3><p>支持查看调用排行、调用趋势、工具消耗与异常行为，为运营和技术排查提供依据。</p></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="block">
+          <div class="container">
+            <div class="section-head"><div><h2>常见问题</h2></div></div>
+            <div class="faq" id="mcpFaq"></div>
+          </div>
+        </section>
+        <site-footer></site-footer>
+      </div>
+
+
+      <!-- Skills -->
+      <div class="page" id="page-skills">
+        <header class="sub-hero">
+          <div class="container panel sub-hero-card">
+            <div class="sub-hero-grid">
+              <div>
+                <div class="eyebrow"><span class="dot"></span> 盈米 Skills</div>
+                <h1>开放的金融 AI 能力<br><span class="grad">开通后即可按需使用</span></h1>
+                <p class="lead">覆盖研究、投顾、内容生成、客户服务等核心场景，将金融专业流程封装成可复用能力，帮助机构快速完成任务生产。</p>
+                <div class="actions-row"><button class="btn primary" onclick="go('subscription')">开通服务</button><button class="btn" onclick="scrollToBlock('skills-list')">查看 Skills 清单</button><button class="btn soft" onclick="scrollToBlock('skills-guide')">启用指南</button></div>
+                <div class="metric-grid"><div class="metric"><strong>11+</strong><span>开放能力</span></div><div class="metric"><strong>4</strong><span>场景分类</span></div><div class="metric"><strong>1225</strong><span>累计调用量</span></div></div>
+              </div>
+              <div class="grid-2">
+                <div class="card"><div class="icon">研</div><h3>基金分析</h3><p>基金筛选、诊断、对比与经理画像。</p></div>
+                <div class="card"><div class="icon">规</div><h3>财富规划</h3><p>目标测算、家庭财务体检与报告。</p></div>
+                <div class="card"><div class="icon">讯</div><h3>市场资讯</h3><p>早报、热点、投顾内容生产。</p></div>
+                <div class="card"><div class="icon">文</div><h3>内容生成</h3><p>图表、长图、HTML 与 PDF 产出。</p></div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <section class="block">
+          <div class="container">
+            <div class="section-head"><div><h2>盈米 Skills 是什么</h2><p class="section-desc">Skills 解决的是“接入后能做什么”，将金融知识、工具调用与输出模板整合成可执行能力。</p></div></div>
+            <div class="grid-3">
+              <div class="card"><div class="icon">能</div><h3>面向金融场景的专业能力</h3><p>将基金分析、市场资讯、财富规划、内容生成等能力进行场景化封装，帮助机构快速调用可用能力。</p></div>
+              <div class="card"><div class="icon">场</div><h3>覆盖核心业务使用场景</h3><p>从基金分析、市场资讯到财富规划、内容生成，减少重复开发成本，提升投研、运营和服务效率。</p></div>
+              <div class="card"><div class="icon">管</div><h3>统一管理，按需启用</h3><p>开通服务后，用户可在个人中心统一管理已开放能力，并根据实际需求灵活启用、同步配置。</p></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="block">
+          <div class="container">
+            <div class="section-head"><div><h2>MCP 与 Skills 如何配合</h2><p class="section-desc">MCP 打通数据通道，Skills 负责高阶任务处理，一把钥匙完成能力同步。</p></div></div>
+            <div class="flow-steps" id="skillFlow"></div>
+          </div>
+        </section>
+
+        <section class="block">
+          <div class="container">
+            <div class="section-head"><div><h2>场景能力矩阵</h2><p class="section-desc">围绕财富规划、基金分析、市场资讯、内容生成四类场景，形成可组合的业务能力。</p></div></div>
+            <div class="grid-4">
+              <div class="card"><div class="icon">规</div><h3>财富规划</h3><p>覆盖财富报告、财务健康体检、目标匹配、目标测算与家庭财务规划，适合顾问服务与客户报告。</p><div class="actions-row"><span class="tag">wealth-report</span><span class="tag">goalcalc</span></div></div>
+              <div class="card"><div class="icon">基</div><h3>基金分析</h3><p>覆盖基金筛选、单基分析、组合诊断、持仓回测和风险暴露识别，适合投研和投顾场景。</p><div class="actions-row"><span class="tag">fund-analyst</span><span class="tag">portfolio-doctor</span></div></div>
+              <div class="card"><div class="icon">市</div><h3>市场资讯</h3><p>自动聚合行情、财经资讯、热点话题、经理观点和投顾素材，生成早报和市场解读。</p><div class="actions-row"><span class="tag">morning-brief</span><span class="tag">content-studio</span></div></div>
+              <div class="card"><div class="icon">图</div><h3>内容生成</h3><p>支持图表、长图、HTML、PDF、PPT 等输出格式，为投研报告和运营内容提供生产工具。</p><div class="actions-row"><span class="tag">visualization</span><span class="tag">HTML/PDF</span></div></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="block" id="skills-list">
+          <div class="container">
+            <div class="section-head"><div><h2>Skills 清单</h2><p class="section-desc">11 个 Skills，覆盖财富规划、基金分析、市场资讯、内容生成。支持搜索、分类筛选、排序和详情查看。</p></div></div>
+            <div class="tool-layout">
+              <aside class="side-filter" id="skillCategory"></aside>
+              <div>
+                <div class="toolbar">
+                  <div class="search">⌕ <input id="skillSearch" placeholder="搜索 Skill，例如：wealth-report、fund-analyst"/></div>
+                  <select class="select" id="skillSort"><option value="calls">按调用量排序</option><option value="name">按名称排序</option></select>
+                </div>
+                <div class="tool-grid" id="skillList"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="block" id="skills-guide">
+          <div class="container">
+            <div class="section-head"><div><h2>启用与同步方式</h2><p class="section-desc">开通服务后，在个人中心勾选所需 Skills，即可生成最新安装指令并同步至外部平台。</p></div></div>
+            <div class="grid-2">
+              <div class="light-callout">
+                <h3>启用流程</h3>
+                <div class="list">
+                  <div class="list-item"><span class="check">1</span><span>进入个人中心，确认当前访问范围包含“全部盈米 Skills 调用资格”。</span></div>
+                  <div class="list-item"><span class="check">2</span><span>勾选需要启用的 Skill，例如 fund-analyst、portfolio-doctor、wealth-report。</span></div>
+                  <div class="list-item"><span class="check">3</span><span>保存配置后，系统会生成新的安装指令与能力清单。</span></div>
+                  <div class="list-item"><span class="check">4</span><span>同步到 Cursor、Coze、Dify 或自有系统，即可在对话中调用。</span></div>
+                </div>
+              </div>
+              <div class="code-box">
+<pre># 示例：同步启用的 Skills
+yingmi-skill-cli sync \
+  --key ${YOUR_PLATFORM_KEY} \
+  --skills fund-analyst,portfolio-doctor,wealth-report \
+  --target cursor
+
+# 使用后，模型可自动调用对应能力完成任务。</pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="block"><div class="container"><div class="section-head"><div><h2>常见问题</h2></div></div><div class="faq" id="skillsFaq"></div></div></section>
+        <site-footer></site-footer>
+      </div>
+
+
+      <!-- Cases -->
+      <div class="page" id="page-cases">
+        <header class="sub-hero">
+          <div class="container panel sub-hero-card">
+            <div class="sub-hero-grid">
+              <div>
+                <div class="eyebrow"><span class="dot"></span> 客户成功案例</div>
+                <h1>了解金融机构如何完成<br><span class="grad">能力接入、升级与落地</span></h1>
+                <p class="lead">通过盈米 MCP、Skills 与智能体，在银行理财、投顾服务、AI 问答、财富管理、内容运营等场景实现提效。</p>
+                <div class="actions-row"><button class="btn primary" onclick="go('subscription')">构建类似案例</button><button class="btn" onclick="scrollToBlock('case-library')">查看案例库</button></div>
+              </div>
+              <div class="metric-grid"><div class="metric"><strong>9</strong><span>全部案例</span></div><div class="metric"><strong>5</strong><span>MCP 接入</span></div><div class="metric"><strong>2</strong><span>Skills 应用</span></div></div>
+            </div>
+          </div>
+        </header>
+
+        <section class="block">
+          <div class="container">
+            <div class="section-head"><div><h2>三类落地路径</h2><p class="section-desc">不同客户可根据自身成熟度选择数据接入、能力集成或智能体场景落地。</p></div></div>
+            <div class="case-path">
+              <div class="path-card"><span class="tag">路径一</span><h3>MCP 数据接入</h3><p>适合已有模型、应用或工作流的团队，用盈米 MCP 补齐金融数据与投顾工具能力。</p><div class="list"><div class="list-item"><span class="check">✓</span><span>AI 问答质量提升</span></div><div class="list-item"><span class="check">✓</span><span>基金转换与配置报告</span></div></div></div>
+              <div class="path-card"><span class="tag success">路径二</span><h3>Skills 能力集成</h3><p>适合内容、投研、顾问和运营团队，直接调用封装好的金融 AI 能力完成具体任务。</p><div class="list"><div class="list-item"><span class="check">✓</span><span>投教内容生产</span></div><div class="list-item"><span class="check">✓</span><span>热点解读与营销文案</span></div></div></div>
+              <div class="path-card"><span class="tag purple">路径三</span><h3>智能体场景落地</h3><p>适合希望构建端到端服务体验的团队，通过多 Agent 调度完成持续陪伴和任务闭环。</p><div class="list"><div class="list-item"><span class="check">✓</span><span>AI 小顾投资陪伴</span></div><div class="list-item"><span class="check">✓</span><span>账户诊断与家庭规划</span></div></div></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="block" id="case-library">
+          <div class="container">
+            <div class="section-head">
+              <div><h2>案例库</h2><p class="section-desc">筛选不同能力路径下的金融 AI 落地案例。点击卡片可查看能力、客户类型与适用场景。</p></div>
+              <div class="tabs" id="caseTabs"></div>
+            </div>
+            <div class="toolbar">
+              <div class="search">⌕ <input id="caseSearch" placeholder="搜索案例，例如：银行、问答、财务诊断"/></div>
+              <button class="btn soft" onclick="resetCases()">重置筛选</button>
+            </div>
+            <div class="case-grid" id="caseList"></div>
+          </div>
+        </section>
+
+        <section class="block">
+          <div class="container">
+            <div class="section-head"><div><h2>可量化成效</h2><p class="section-desc">这些案例共同指向金融 AI 落地的四类核心价值。</p></div></div>
+            <div class="kpi-grid">
+              <div class="kpi"><strong>20min</strong><span>基金转换报告生成压缩至 20 分钟以内</span></div>
+              <div class="kpi"><strong>5x</strong><span>资产配置与投资分析报告生产效率提升</span></div>
+              <div class="kpi"><strong>7×24</strong><span>AI 小顾持续在线提供投资陪伴</span></div>
+              <div class="kpi"><strong>可追溯</strong><span>金融回答质量、数据来源与分析过程更透明</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="block">
+          <div class="container panel sub-hero-card" style="text-align:center">
+            <h2>想基于盈米平台能力构建类似案例？</h2>
+            <p class="section-desc" style="max-width:760px;margin:12px auto 0">无论是盈米 MCP 数据接入、盈米 Skills 集成，还是 AI 小顾场景落地，盈米 AI 开放平台为您提供完整的技术与服务支持。</p>
+            <div class="actions-row" style="justify-content:center"><button class="btn primary" onclick="go('subscription')">查看接入方式</button><button class="btn" onclick="go('skills')">浏览盈米Skills</button><button class="btn" onclick="go('mcp')">了解盈米MCP</button></div>
+          </div>
+        </section>
+        <site-footer></site-footer>
+      </div>
+
+
+      <!-- Personal Center -->
+      <div class="page" id="page-center">
+        <header class="sub-hero">
+          <div class="container">
+            <div class="section-head">
+              <div><h2>个人中心</h2><p class="section-desc">统一管理账户信息、API Key、访问范围、MCP 工具、Skills 启用状态、接入配置与调用统计。</p></div>
+              <button class="btn primary" onclick="go('subscription')">订阅管理</button>
+            </div>
+
+            <div class="center-top">
+              <aside class="profile">
+                <div class="avatar">黄</div>
+                <h3 style="margin:0 0 12px">黄春燕</h3>
+                <div class="info-row"><span>手机号</span><b>135*****640</b></div>
+                <div class="info-row"><span>邮箱</span><b>731854275@qq.com</b></div>
+                <div class="info-row"><span>开通日期</span><b>2025-06-23</b></div>
+                <div class="info-row"><span>APIKey</span><b id="apiKey">7tS***************4GjA</b><div class="actions-row" style="margin-top:10px"><button class="btn small" onclick="copyApi()">复制</button><button class="btn small" onclick="resetApi()">重置</button></div></div>
+                <button class="btn ghost" style="width:100%;justify-content:center;margin-top:16px" onclick="showToast('已退出登录')">退出登录</button>
+              </aside>
+
+              <div>
+                <div class="access-grid">
+                  <div class="card">
+                    <h3>当前访问范围</h3>
+                    <div class="scope-list">
+                      <div class="scope-item"><span class="check">✓</span><span>MCP 数据协议访问权限（已包含），可调用盈米开放的金融数据与服务能力。</span></div>
+                      <div class="scope-item"><span class="check">✓</span><span>全部盈米 Skills 调用资格，可按需在下方工具列表中启用具体 Skill。</span></div>
+                      <div class="scope-item"><span class="check">✓</span><span>支持龙虾、Coze、Dify、Cursor 等外部平台接入与配置同步。</span></div>
+                    </div>
+                  </div>
+                  <div class="card">
+                    <h3>服务等级与配额</h3>
+                    <span class="tag">标准版</span>
+                    <div class="quota-cards" style="margin-top:16px">
+                      <div class="metric"><strong>0 / 1000</strong><span>每日 MCP 调用</span><div class="progress" style="--w:0%"><i></i></div></div>
+                      <div class="metric"><strong>0 / 100</strong><span>每日 Skills 调用</span><div class="progress" style="--w:0%"><i></i></div></div>
+                    </div>
+                    <div class="actions-row"><button class="btn small primary" onclick="go('subscription')">升级套餐</button><button class="btn small" onclick="showToast('配额刷新成功')">刷新配额</button></div>
+                  </div>
+                </div>
+
+                <div class="quick-grid">
+                  <div class="quick"><b>盈米 MCP</b><span>69 个工具，覆盖基金数据、投研服务、投顾服务、通用服务。</span></div>
+                  <div class="quick"><b>盈米 Skills</b><span>11 个 Skills，覆盖财富规划、基金分析、市场资讯、内容生成。</span></div>
+                  <div class="quick"><b>累计调用</b><span>您累计已经调用 57 次，可查看近 7 天调用趋势与热门工具排行。</span></div>
+                </div>
+
+                <div class="tabs" id="centerTabs" style="margin:18px 0">
+                  <button class="active" data-center="tools">工具列表</button>
+                  <button data-center="config">配置方式</button>
+                  <button data-center="stats">调用统计</button>
+                </div>
+                <div id="centerPanel"></div>
+              </div>
+            </div>
+          </div>
+        </header>
+        <site-footer></site-footer>
+      </div>
+
+
+      <!-- Subscription -->
+      <div class="page" id="page-subscription">
+        <header class="sub-hero">
+          <div class="container panel sub-hero-card">
+            <div class="sub-hero-grid">
+              <div>
+                <div class="eyebrow"><span class="dot"></span> 个人订阅 · 限时体验季</div>
+                <h1>全功能体验版<br><span class="grad">解锁全部工具与 Skills</span></h1>
+                <p class="lead">大体验季期间解锁全部 T1 / T2 / T3 工具与 Skills，5/31 到期。注册即享 50,000 限时体验积分。</p>
+                <div class="actions-row"><button class="btn primary" onclick="scrollToBlock('plans')">升级套餐</button><button class="btn" onclick="showSubTab('points')">积分明细</button></div>
+                <div class="metric-grid"><div class="metric"><strong>50,000</strong><span>总积分</span></div><div class="metric"><strong>50,000</strong><span>限时积分 · 5/31 到期</span></div><div class="metric"><strong>0</strong><span>永久积分</span></div></div>
+              </div>
+              <div class="panel" style="padding:30px;text-align:center">
+                <div style="width:210px;height:210px;border-radius:50%;margin:10px auto 18px;background:conic-gradient(var(--brand) 0 72%,#E6F0FC 72% 100%);display:grid;place-items:center">
+                  <div style="width:156px;height:156px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--line)">
+                    <div><strong style="font-size:34px">50,000</strong><span style="display:block;color:var(--muted);font-size:13px">可用积分</span></div>
+                  </div>
+                </div>
+                <p class="section-desc">限时积分将在 2026/5/31 到期清零，机构 / 投顾团队成为生态伙伴额外获 5,000 永久积分。</p>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <section class="block">
+          <div class="container">
+            <div class="section-head">
+              <div><h2>订阅管理</h2><p class="section-desc">连续包月 83 折，首月约 3 折起。企业版即将上线。</p></div>
+              <div class="tabs"><button class="active" data-bill="monthly">连续包月</button><button data-bill="single">单月购买</button></div>
+            </div>
+            <div class="tabs" id="subTabs" style="margin-bottom:18px">
+              <button class="active" data-sub="plans">升级套餐</button><button data-sub="usage">积分消耗</button><button data-sub="points">积分明细</button><button data-sub="logic">核心逻辑</button>
+            </div>
+            <div id="subPanel"></div>
+          </div>
+        </section>
+        <site-footer></site-footer>
+      </div>
+    </main>
+
+    <footer id="globalFooter" style="display:none"></footer>
+  </div>
+
+  <div class="modal-mask" id="modalMask">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal()">×</button>
+      <h3 id="modalTitle">标题</h3>
+      <p id="modalBody">内容</p>
+      <div class="actions-row"><button class="btn primary" onclick="closeModal();showToast('操作已提交')">确认</button><button class="btn" onclick="closeModal()">取消</button></div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // 统一页脚 Web Component-like 渲染
+    class SiteFooter extends HTMLElement{
+      connectedCallback(){
+        this.innerHTML = `
+          <footer>
+            <div class="container footer-grid">
+              <div><h4>盈米AI开放平台</h4><p>构建AI连接金融世界的基础设施</p><p>金融生产力，就此进化</p></div>
+              <div><h4>产品服务</h4><a onclick="go('mcp')">盈米MCP</a><a onclick="go('skills')">盈米Skills</a><a>盈米智能体</a></div>
+              <div><h4>支持</h4><a onclick="go('cases')">客户案例</a><a>MCP文档</a><a>Skills文档</a></div>
+              <div><h4>关联网站</h4><a>盈米基金</a><a>且慢</a><a>蜂鸟</a><a>啟明</a></div>
+              <div><h4>联系我们</h4><a>oap@yingmi.cn</a><a>用户交流群</a><a>商务合作</a><a>最新资讯</a></div>
+            </div>
+          </footer>`;
+      }
+    }
+    customElements.define('site-footer', SiteFooter);
+
+    const $ = (s, r=document)=>r.querySelector(s);
+    const $$ = (s, r=document)=>Array.from(r.querySelectorAll(s));
+    let currentPage = 'home';
+
+    const productData = {
+      mcp:{
+        title:'盈米 MCP',
+        desc:'MCP（Model Context Protocol）是连接 AI 模型与外部数据、服务能力的开放标准。盈米 MCP 面向金融场景，提供统一的标准化接入协议，帮助模型安全、稳定地访问盈米的数据与服务能力。',
+        items:['预置 72 项金融专用工具，覆盖五大类数据与服务能力。','统一协议完成接入，开箱即用，数据实时更新。','兼顾权限控制与安全合规，帮助机构更低成本地接入。'],
+        btn:'了解盈米MCP', page:'mcp'
+      },
+      skills:{
+        title:'盈米 Skills',
+        desc:'盈米 Skills 将基金分析、市场资讯、财富规划、内容生成等能力进行场景化封装，帮助机构快速调用可用能力。',
+        items:['覆盖基金分析、财富规划、市场资讯、内容生成等核心场景。','开通服务后按需启用，统一管理，灵活同步。','依赖 MCP 拉齐底层数据，形成稳定的高阶任务能力。'],
+        btn:'浏览盈米Skills', page:'skills'
+      },
+      agent:{
+        title:'盈米智能体',
+        desc:'面向真实金融场景，组合模型、工具、记忆和流程，完成账户分析、市场解读、资产规划与投顾陪伴等任务闭环。',
+        items:['自动拆解复杂金融任务，调用 MCP 与 Skills 完成分析。','结合用户账户、偏好和上下文，输出更个性化的结果。','支持账户诊断、家庭财务规划、内容生成与长期陪伴。'],
+        btn:'查看客户案例', page:'cases'
+      }
+    };
+
+    function renderProduct(key='mcp'){
+      const d = productData[key];
+      $('#homeProductDetail').innerHTML = `
+        <h2>${d.title}</h2>
+        <p class="section-desc">${d.desc}</p>
+        <div class="list">${d.items.map(x=>`<div class="list-item"><span class="check">✓</span><span>${x}</span></div>`).join('')}</div>
+        <div class="actions-row"><button class="btn primary" onclick="go('${d.page}')">${d.btn}</button><button class="btn" onclick="go('subscription')">开通服务</button></div>
+      `;
+      $$('[data-product]').forEach(b=>b.classList.toggle('active', b.dataset.product===key));
+    }
+
+    const timelineItems = [
+      ['2023年初','ChatGPT 兴起，盈米开始组建 AI 基础能力与数据标注团队，探索 AI 应用'],
+      ['2024年5月','盈米推出证券基金行业最早面向大众客户的 AI 应用，且慢 AI 小顾'],
+      ['2024年9月','盈米在内容平台（盈米图书馆）系统引入 AI 内容生成能力'],
+      ['2025年4月','盈米推出财富管理行业首个 MCP Server，盈米且慢 MCP，对外输出核心投顾等五大专业能力'],
+      ['2025年7月','盈米基金与阿里云达成 AI 全栈战略合作'],
+      ['2025年9月','盈米基金与阿里云联合发布行业首个理财智能体评测集和投顾智能体模型'],
+      ['2026年2月','且慢 AI 小顾升级 2.0，接入且慢 MCP 与智能体生态'],
+      ['2026年4月','盈米 MCP 服务入选工信部“AI产业创新场景应用案例”']
+    ];
+    let timelineExpanded = false;
+    function renderTimeline(){
+      $('#timeline').innerHTML = timelineItems.map((t,i)=>`<div class="time-item ${i<5||timelineExpanded?'show':''}"><div class="time-card"><b>${t[0]}</b><p>${t[1]}</p></div></div>`).join('');
+      $('#timelineBtn').textContent = timelineExpanded ? '收起时间线' : '展开完整时间线';
+    }
+    function toggleTimeline(){timelineExpanded=!timelineExpanded;renderTimeline();}
+
+    const mcpTools = [
+      ['财经资讯','公开内容','检索财经资讯内容并提取核心事件摘要信息',359.8],
+      ['搜索基金','基金数据','按多维条件搜索筛选目标基金产品清单',117.8],
+      ['基金经理观点','盈米生产','检索基金经理公开观点表态及市场看法内容',82.8],
+      ['基金净值历史','基金数据','批量获取基金历史净值走势及区间表现数据',39.2],
+      ['基金代码模糊匹配','金融工具','将模糊基金名称智能匹配为准确基金代码',37.6],
+      ['批量获取基金详情','基金数据','批量获取基金基础详情及产品属性信息',22.9],
+      ['获取资产配置方案','投资顾问','基于目标需求生成匹配的资产配置规划方案',21.4],
+      ['基金诊断','投前分析','对单只基金进行多维度的全景量化诊断分析',19.9],
+      ['获取近期热门基金','投前分析','获取当前市场热度较高的热门基金产品列表',12.2],
+      ['基金风险分析','基金数据','评估单只或多只基金的风险收益特征与暴露',8.9],
+      ['基金持仓明细','基金数据','获取基金行业、重仓股、券种与资产配置明细',7.6],
+      ['基金交易规则','基金数据','查询基金申购、赎回、费率、开放日与限额规则',6.8],
+      ['市场温度计','常用工具','获取权益市场温度、估值分位与情绪指标',5.9],
+      ['组合相关性分析','投后诊断','分析组合内基金相关性、集中度与分散化程度',5.2],
+      ['收益归因分析','投后诊断','拆解账户收益来源、资产贡献与主要拖累项',4.8],
+      ['目标测算能力','测算能力','根据目标金额、期限、收益假设测算月投与缺口',4.4],
+      ['收入支出分析接口','测算能力','整理家庭收支结构并识别可投资现金流',4.1],
+      ['HTML转PDF','常用工具','将 HTML 报告转换为 PDF 文件并保留排版样式',3.9],
+      ['ECharts图表渲染','常用工具','根据结构化数据生成可视化图表与仪表盘',3.7],
+      ['获取当前时间','常用工具','获取当前时间、交易日与日期换算信息',2.8],
+      ['投顾内容检索','公开内容','检索投教、投研、市场解读与合规内容素材',2.6],
+      ['盈米生产内容','盈米生产','检索盈米内部生产的投研、投顾和市场内容',2.4]
+    ];
+    const mcpCats = ['全部','金融数据','投研服务','通用服务','投顾服务','投顾内容'];
+    const mcpSubCats = ['全部服务','基金数据','策略数据','投前分析','金融工具','测算能力','投后诊断','投资顾问','常用工具','公开内容','盈米生产'];
+    let mcpCat='全部', mcpSub='全部服务', mcpPage=1;
+    function renderMcp(){
+      $('#mcpCategory').innerHTML = mcpCats.map((c,i)=>`<button class="filter-btn ${c===mcpCat?'active':''}" onclick="mcpCat='${c}';mcpPage=1;renderMcp()"><span>${c}</span><b>${[69,35,13,5,11,5][i]}</b></button>`).join('');
+      $('#mcpSubCats').innerHTML = mcpSubCats.map(c=>`<button class="${c===mcpSub?'active':''}" onclick="mcpSub='${c}';mcpPage=1;renderMcp()">${c}</button>`).join('');
+      const q = ($('#mcpSearch')?.value||'').trim().toLowerCase();
+      const sort = $('#mcpSort')?.value||'calls';
+      let arr = mcpTools.filter(t=>(mcpSub==='全部服务'||t[1]===mcpSub) && (!q||t.join(' ').toLowerCase().includes(q)));
+      arr.sort((a,b)=>sort==='calls'?b[3]-a[3]:a[0].localeCompare(b[0]));
+      const pageSize=6, total=Math.max(1,Math.ceil(arr.length/pageSize));
+      mcpPage=Math.min(mcpPage,total);
+      const show = arr.slice((mcpPage-1)*pageSize,mcpPage*pageSize);
+      $('#mcpList').innerHTML = show.map(t=>`<div class="tool-card"><div class="tool-head"><div class="tool-name">${t[0]}</div><span class="tool-cat">${t[1]}</span></div><p class="tool-desc">${t[2]}</p><div class="tool-foot"><span class="call">调用 <b>${t[3]}万</b> 次</span><button class="btn small soft" onclick="openModal('${t[0]}','${t[2]}<br><br>示例：复制工具配置后，可同步至 Coze、Dify、龙虾或自有系统。')">查看调用</button></div></div>`).join('') || '<div class="card">暂无匹配工具</div>';
+      $('#mcpPages').innerHTML = Array.from({length:total},(_,i)=>`<button class="${i+1===mcpPage?'active':''}" onclick="mcpPage=${i+1};renderMcp()">${i+1}</button>`).join('');
+    }
+
+    const mcpSteps = [
+      ['申请开通','完成服务开通后，即可获得盈米 MCP 的访问资格。'],
+      ['获得接入资格','系统将为您生成统一平台 Key，用于访问 MCP 数据与服务能力。'],
+      ['查看接入方式','在个人中心查看服务地址、认证方式与可复制的接入配置。'],
+      ['配置到外部平台','将接入配置同步到龙虾、Coze、Dify 或自有系统中，即可完成接入。']
+    ];
+    function renderSteps(){
+      $('#mcpSteps').innerHTML = mcpSteps.map((s,i)=>`<div class="step ${i===0?'active':''}" onclick="$$('#mcpSteps .step').forEach(x=>x.classList.remove('active'));this.classList.add('active')"><div class="step-num">${i+1}</div><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('');
+    }
+
+    const skillFlow = [
+      ['打通数据，接入 MCP','通过 MCP 标准协议连接盈米行情、基金、投研等底层数据。'],
+      ['加载能力，启用 Skills','在已打通的数据之上，按需启用基金分析、市场资讯、财富规划等高阶处理能力。'],
+      ['一把钥匙，统一凭证','只需一个平台 Key，即可访问 MCP 数据通道与已启用 Skills。'],
+      ['一键同步，多端生效','生成安装指令，同步到 Cursor、Coze、Dify 等外部平台后即可使用。']
+    ];
+    function renderSkillFlow(){
+      $('#skillFlow').innerHTML = skillFlow.map((s,i)=>`<div class="step ${i===0?'active':''}" onclick="$$('#skillFlow .step').forEach(x=>x.classList.remove('active'));this.classList.add('active')"><div class="step-num">${i+1}</div><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('');
+    }
+
+    const skills = [
+      ['wealth-report','财富规划','整合型财富规划书面报告，包含诊断、资产负债、目标、现金流、配置与保障建议等模块。',61],
+      ['wealth-healthcheck','财富规划','家庭财务健康体检、9 项指标与评级、结构化 HTML 体检报告。',66],
+      ['wealth-goalmatch','财富规划','推荐财富目标优先级，评估目标合理性，给出目标金额/期限/月投建议。',61],
+      ['wealth-goalcalc','财富规划','测算目标终值、达成率、月投缺口，支持复利公式与脚本计算。',65],
+      ['wealth-family-advisor','财富规划','执行家庭财务规划与体检，覆盖收支分析、资产负债评估、现金流预测与资产配置。',84],
+      ['design-data-visualization','内容生成','数据可视化工具包，用于创建图表、图形、仪表板或数据分析可视化。',59],
+      ['advisor-content-studio','市场资讯','生成投顾内容与市场解读，支持选题发现、素材搜集、写作与 HTML/长图排版。',95],
+      ['market-morning-brief','市场资讯','自动聚合行情数据、财经资讯、热点话题和经理观点，生成结构化市场简报。',128],
+      ['fund-screener','基金分析','多维基金筛选、热门基金推荐、债基排雷、策略组合查找。',184],
+      ['portfolio-doctor','基金分析','组合健康度诊断、资产配置分析、相关性评估、历史回测和蒙特卡洛模拟。',165],
+      ['fund-analyst','基金分析','单只基金深度分析、多基金对比、基金经理画像等全方位分析。',214]
+    ];
+    const skillCats = ['全部','财富规划','基金分析','市场资讯','内容生成'];
+    let skillCat='全部';
+    function renderSkills(){
+      $('#skillCategory').innerHTML = skillCats.map(c=>`<button class="filter-btn ${c===skillCat?'active':''}" onclick="skillCat='${c}';renderSkills()"><span>${c}</span><b>${c==='全部'?11:skills.filter(s=>s[1]===c).length}</b></button>`).join('');
+      const q = ($('#skillSearch')?.value||'').toLowerCase().trim();
+      const sort = $('#skillSort')?.value||'calls';
+      let arr = skills.filter(s=>(skillCat==='全部'||s[1]===skillCat)&&(!q||s.join(' ').toLowerCase().includes(q)));
+      arr.sort((a,b)=>sort==='calls'?b[3]-a[3]:a[0].localeCompare(b[0]));
+      $('#skillList').innerHTML = arr.map(s=>`<div class="tool-card"><div class="tool-head"><div class="tool-name">${s[0]}</div><span class="tool-cat">${s[1]}</span></div><p class="tool-desc">${s[2]}</p><div class="tool-foot"><span class="call">调用 <b>${s[3]}</b> 次</span><button class="btn small soft" onclick="openModal('${s[0]}','${s[2]}<br><br>开通后可在个人中心勾选启用，并同步到 Cursor、Coze、Dify 或自有系统。')">查看详情</button></div></div>`).join('') || '<div class="card">暂无匹配 Skill</div>';
+    }
+
+    function renderFaq(id, items){
+      $(id).innerHTML = items.map((f,i)=>`<div class="faq-item ${i===0?'open':''}"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">${f[0]}<span>＋</span></button><div class="faq-a">${f[1]}</div></div>`).join('');
+    }
+
+    const cases = [
+      ['某银行理财团队生成基金转换报告','效率提升','盈米MCP接入','通过盈米MCP一站式整合持仓、行情与产品信息，将原本需半天完成的基金转换报告压缩至20分钟以内，直接用于客户服务。','MCP数据协议 + 报告生成能力','银行理财团队','基金转换分析'],
+      ['某投顾团队升级配置报告','服务升级','盈米MCP接入','结合大模型与盈米MCP，为客户生成更全面、更个性化的资产配置与投资分析报告，生产效率提升约5倍。','资产配置 + 持仓分析类MCP工具','投资顾问团队','投顾服务升级'],
+      ['某AI问答产品提升金融回答质量','数据赋能','盈米MCP接入','接入盈米MCP后，产品信息查询、基金业绩与风险等回答更准确、更可追溯。','基金信息查询 + 诊断分析类MCP工具','AI问答产品','金融问答与搜索'],
+      ['某大模型平台训练金融垂类模型','模型增强','盈米MCP接入','基于盈米MCP与金融场景数据，训练更贴近理财与投顾任务的垂类模型。','MCP金融数据与场景工具','大模型平台','垂类模型训练'],
+      ['某财富管理平台上线财务诊断服务','场景拓展','盈米MCP接入','接入家庭财务分析、现金流与目标规划能力，为用户提供财务健康诊断与投资建议。','家庭财务分析 + 资产负债与现金流测算','财富管理平台','家庭财务诊断'],
+      ['某内容团队批量生成投教与投研文章','内容提效','盈米Skills应用','基于投教知识库、市场素材与模板化能力，快速生成适合 C 端传播的投教文章与投研内容。','内容生成类能力','内容运营团队','投教内容生产'],
+      ['某运营团队生成热点解读与营销文案','营销提效','盈米Skills应用','围绕市场热点与产品主题，自动生成解读内容与营销文案。','热点话题创作 + 市场营销文案能力','市场运营团队','热点解读与营销'],
+      ['且慢AI小顾提供7×24小时投资陪伴','投顾陪伴','盈米智能体场景','AI小顾围绕投资规划、产品咨询、市场动态与投后服务等场景，提供持续在线投资顾问陪伴服务。','AI小顾智能体 + 多Agent调度','C端投资者','投资顾问与长期陪伴'],
+      ['AI小顾账户诊断与家庭财务规划','智能服务','盈米智能体场景','结合账户分析、收益风险拆解、家庭财务规划与产品推荐能力，帮助用户走向具体决策。','账户分析 + 家庭财务规划 + 产品对比','C端投资者','账户诊断与规划咨询']
+    ];
+    let caseCat='全部案例';
+    function renderCases(){
+      const tabs=['全部案例','盈米MCP接入','盈米Skills应用','盈米智能体场景'];
+      $('#caseTabs').innerHTML=tabs.map(t=>`<button class="${t===caseCat?'active':''}" onclick="caseCat='${t}';renderCases()">${t}</button>`).join('');
+      const q=($('#caseSearch')?.value||'').trim().toLowerCase();
+      const arr=cases.filter(c=>(caseCat==='全部案例'||c[2]===caseCat)&&(!q||c.join(' ').toLowerCase().includes(q)));
+      $('#caseList').innerHTML=arr.map(c=>`<div class="case-card"><span class="tag ${c[1].includes('提升')||c[1].includes('提效')?'success':c[1].includes('增强')?'purple':'warn'}">${c[1]}</span><span class="tag">${c[2]}</span><h3>${c[0]}</h3><p>${c[3]}</p><p><b>使用能力：</b>${c[4]}<br><b>客户类型：</b>${c[5]}<br><b>适用场景：</b>${c[6]}</p><button class="btn small soft" onclick="openModal('${c[0]}','${c[3]}<br><br><b>使用能力：</b>${c[4]}<br><b>客户类型：</b>${c[5]}<br><b>适用场景：</b>${c[6]}')">查看详情</button></div>`).join('') || '<div class="card">暂无匹配案例</div>';
+    }
+    function resetCases(){caseCat='全部案例';$('#caseSearch').value='';renderCases();}
+
+    let centerTab='tools';
+    function renderCenter(){
+      $$('#centerTabs button').forEach(b=>b.classList.toggle('active',b.dataset.center===centerTab));
+      if(centerTab==='tools'){
+        $('#centerPanel').innerHTML=`
+          <div class="toolbar">
+            <div class="search">⌕ <input id="centerToolSearch" placeholder="搜索 MCP 工具或 Skill，例如：搜索基金、fund-analyst"/></div>
+            <select class="select" id="centerToolType"><option value="all">全部能力</option><option value="mcp">MCP 工具</option><option value="skill">Skills</option></select>
+            <button class="btn soft" onclick="showToast('配置已保存')">保存配置</button>
+          </div>
+          <table class="table">
+            <thead><tr><th>能力名称</th><th>类型</th><th>分类</th><th>状态</th><th>今日调用</th><th>操作</th></tr></thead>
+            <tbody id="centerToolBody"></tbody>
+          </table>`;
+        renderCenterTools();
+        $('#centerToolSearch').addEventListener('input', renderCenterTools);
+        $('#centerToolType').addEventListener('change', renderCenterTools);
+      }else if(centerTab==='config'){
+        $('#centerPanel').innerHTML=`
+          <div class="grid-2">
+            <div class="card">
+              <h3>接入配置</h3>
+              <p>复制以下配置，同步到龙虾、Coze、Dify、Cursor 或自有系统中，即可使用已启用的 MCP 与 Skills。</p>
+              <div class="code-box" style="margin-top:14px">
+<pre>mcpServers:
+  yingmi:
+    url: https://oap.yingmi.cn/mcp
+    apiKey: 7tS***************4GjA
+    enabledTools:
+      - fund-data
+      - advisor-tools
+      - selected-skills</pre>
+              </div>
+              <div class="actions-row"><button class="btn primary" onclick="showToast('配置已复制')">复制配置</button><button class="btn" onclick="showToast('安装指令已更新')">重新生成</button></div>
+            </div>
+            <div class="card">
+              <h3>同步目标</h3>
+              <div class="scope-list">
+                <div class="scope-item"><span class="check">✓</span><span>Cursor：适合设计、研发、投研工作流中的本地 Agent 调用。</span></div>
+                <div class="scope-item"><span class="check">✓</span><span>Coze / Dify：适合搭建问答、客服、内容生产和业务流程应用。</span></div>
+                <div class="scope-item"><span class="check">✓</span><span>自有系统：适合金融机构集成至内部平台、投顾系统和客户服务系统。</span></div>
+              </div>
+            </div>
+          </div>`;
+      }else{
+        const ranks=['ECharts图表渲染','批量获取基金详情','搜索基金','HTML转PDF','获取资产配置方案','收入支出分析接口','财务状况分析','财经资讯','获取当前时间','市场温度计'];
+        $('#centerPanel').innerHTML=`
+          <div class="grid-2">
+            <div class="card">
+              <h3>调用统计分析</h3>
+              <p>您累计已经调用 <b style="color:var(--brand);font-size:26px">57</b> 次</p>
+              <div class="quota">
+                <div class="metric"><strong>0/1000</strong><span>每日 MCP 调用</span><div class="progress" style="--w:0%"><i></i></div></div>
+                <div class="metric"><strong>0/100</strong><span>每日 Skills 调用</span><div class="progress" style="--w:0%"><i></i></div></div>
+              </div>
+              <div style="margin-top:18px">
+                ${['周一','周二','周三','周四','周五','周六','周日'].map((d,i)=>`<div class="rank-row" style="grid-template-columns:52px 1fr 50px;margin:10px 0"><span>${d}</span><div class="rank-bar" style="--w:${[36,58,42,76,64,28,48][i]}%"><i></i></div><b>${[4,8,6,13,11,5,10][i]}</b></div>`).join('')}
+              </div>
+            </div>
+            <div class="card">
+              <h3>近7天热门 MCP 调用排行</h3>
+              <div class="rank">${ranks.map((r,i)=>`<div class="rank-row"><div><b>${r}</b><div class="rank-bar" style="--w:${Math.max(12,95-i*8)}%"><i></i></div></div><span>${i===0?17:i<3?5-i:2}次</span></div>`).join('')}</div>
+            </div>
+          </div>`;
+      }
+    }
+    function renderCenterTools(){
+      const q=($('#centerToolSearch')?.value||'').trim().toLowerCase();
+      const type=$('#centerToolType')?.value||'all';
+      const rows=[
+        ['财经资讯','mcp','公开内容','已启用',2],
+        ['搜索基金','mcp','基金数据','已启用',4],
+        ['批量获取基金详情','mcp','基金数据','已启用',5],
+        ['ECharts图表渲染','mcp','常用工具','已启用',17],
+        ['获取资产配置方案','mcp','投资顾问','已启用',2],
+        ['fund-analyst','skill','基金分析','已启用',3],
+        ['portfolio-doctor','skill','基金分析','已启用',2],
+        ['wealth-report','skill','财富规划','未启用',0],
+        ['market-morning-brief','skill','市场资讯','已启用',1],
+        ['design-data-visualization','skill','内容生成','已启用',2]
+      ].filter(r=>(type==='all'||r[1]===type)&&(!q||r.join(' ').toLowerCase().includes(q)));
+      $('#centerToolBody').innerHTML=rows.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]==='mcp'?'MCP 工具':'Skill'}</td><td>${r[2]}</td><td><span class="tag ${r[3]==='已启用'?'success':'warn'}">${r[3]}</span></td><td>${r[4]}</td><td><button class="btn small" onclick="showToast('${r[0]} 状态已切换')">${r[3]==='已启用'?'停用':'启用'}</button></td></tr>`).join('') || '<tr><td colspan="6">暂无匹配能力</td></tr>';
+    }
+
+    let subTab='plans', bill='monthly';
+    const planData=[
+      ['全功能体验版','当前套','¥0','限时免费·全功能体验','注册即享 50,000 积分，解锁全部 T1/T2/T3 工具与 Skills，到期后未使用积分清零。',['全量工具体验','全量 Skills（15 个）','注册即送 50,000 限时积分','限时积分 2026/5/31 到期清零']],
+      ['个人进阶版','入门推荐','¥9.9','次月 ¥19.9/月','适合轻中度研究用户，日常查询、生成图表和基础诊断都足够从容。',['月 10,000 积分','标准 Skills（7 个）','约 3,333 次 T1 查询','并发限制 10 QPS']],
+      ['个人高阶版','主推档','¥39.9','次月 ¥69/月','适合高频研究用户，可支持大量深度分析、组合诊断和策略回顾。',['月 60,000 积分','专业 Skills（11 个）','约 20,000 次 T1 查询','并发限制 20 QPS']],
+      ['个人旗舰版','专家档','¥79.9','次月 ¥129/月','面向超级用户、自媒体作者、深度投研与策略开发场景。',['月 150,000 积分','全量 Skills（15 个）','约 50,000 次 T1 查询','高峰优先与 1V1 支持']]
+    ];
+    function showSubTab(t){subTab=t;go('subscription');renderSubscription();}
+    function renderSubscription(){
+      $$('#subTabs button').forEach(b=>b.classList.toggle('active',b.dataset.sub===subTab));
+      if(subTab==='plans'){
+        $('#subPanel').innerHTML=`<div class="price-grid" id="plans">${planData.map((p,i)=>`<div class="plan ${i===2?'hot':''}">${i===2?'<div class="ribbon">主推档</div>':''}<span class="tag">${p[1]}</span><h3>${p[0]}</h3><p>${p[4]}</p><div class="price"><b>${bill==='monthly'?p[2]:p[2].replace('9.9','20.9').replace('39.9','89').replace('79.9','170')}</b><span>${i===0?'':'/ 首月'}</span></div><p>${p[3]}</p><ul class="features">${p[5].map(x=>`<li>${x}</li>`).join('')}</ul><button class="btn ${i===0?'':'primary'}" style="width:100%;justify-content:center" onclick="openModal('${p[0]}','确认后将进入支付与订阅授权流程。本页面为交互原型，可用于产品评审与研发对齐。')">${i===0?'当前套餐':'升级为'+p[0]}</button></div>`).join('')}</div>`;
+      }else if(subTab==='usage'){
+        $('#subPanel').innerHTML=`<div class="grid-2"><div class="card"><h3>积分消耗</h3>${[['T1 基础查询','3积分',18],['T2 智能分析','30积分',54],['T3 深度研究','300积分',86],['Skills 调用','10-500积分',68]].map(x=>`<div class="rank-row" style="grid-template-columns:150px 1fr 100px;margin:14px 0"><b>${x[0]}</b><div class="rank-bar" style="--w:${x[2]}%"><i></i></div><span>${x[1]}</span></div>`).join('')}</div><div class="card"><h3>本月积分概览</h3><div class="metric"><strong>49,430</strong><span>剩余积分</span><div class="progress" style="--w:92%"><i></i></div></div><p class="section-desc">体验季累计已消耗 570 积分。</p></div></div>`;
+      }else if(subTab==='points'){
+        $('#subPanel').innerHTML=`<div class="toolbar"><div class="search">⌕ <input id="pointsSearch" placeholder="搜索明细"/></div><select class="select" id="pointsType"><option value="all">全部类型</option><option value="plus">获得</option><option value="minus">消耗</option></select></div><table class="table"><thead><tr><th>时间</th><th>事项</th><th>类型</th><th>积分变化</th><th>说明</th></tr></thead><tbody id="pointsBody"></tbody></table>`;
+        renderPoints();
+        $('#pointsSearch').addEventListener('input',renderPoints);$('#pointsType').addEventListener('change',renderPoints);
+      }else{
+        $('#subPanel').innerHTML=`<div class="grid-4"><div class="card"><div class="icon">T1</div><h3>基础查询</h3><p>适合基金搜索、财经资讯、基础行情等低成本高频查询。</p></div><div class="card"><div class="icon">T2</div><h3>智能分析</h3><p>适合基金诊断、组合分析、数据可视化等模型与工具协同任务。</p></div><div class="card"><div class="icon">T3</div><h3>深度研究</h3><p>适合完整报告、财富规划、PDF/PPT 等复杂生成任务。</p></div><div class="card"><div class="icon">∞</div><h3>积分权益</h3><p>限时积分先消耗、到期清零；永久积分长期有效。</p></div></div>`;
+      }
+    }
+    const pointRows=[
+      ['2026-05-01 09:12','注册体验季赠送','plus','+50,000','限时积分，2026/5/31 到期'],
+      ['2026-05-01 09:18','ECharts 图表渲染','minus','-30','T2 智能分析工具'],
+      ['2026-05-01 10:34','搜索基金','minus','-3','T1 基础查询'],
+      ['2026-05-02 08:30','每日登录奖励','plus','+100','永久积分'],
+      ['2026-05-02 14:02','fund-analyst Skill 调用','minus','-80','基金分析 Skill']
+    ];
+    function renderPoints(){
+      const q=($('#pointsSearch')?.value||'').toLowerCase();const t=$('#pointsType')?.value||'all';
+      $('#pointsBody').innerHTML=pointRows.filter(r=>(t==='all'||r[2]===t)&&(!q||r.join(' ').toLowerCase().includes(q))).map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><span class="tag ${r[2]==='plus'?'success':'warn'}">${r[2]==='plus'?'获得':'消耗'}</span></td><td style="font-weight:900;color:${r[2]==='plus'?'var(--green)':'var(--red)'}">${r[3]}</td><td>${r[4]}</td></tr>`).join('');
+    }
+
+    function go(page){
+      const allowed=['home','mcp','skills','cases','center','subscription'];
+      if(!allowed.includes(page)) page='home';
+      currentPage=page;
+      $$('.page').forEach(p=>p.classList.remove('active'));
+      const target = $('#page-'+page);
+      if(target) target.classList.add('active');
+      $$('#mainNav [data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+      if(location.hash !== '#'+page) history.replaceState(null,'','#'+page);
+      window.scrollTo({top:0,behavior:'smooth'});
+      setTimeout(()=>animateStats(),60);
+    }
+    function scrollToBlock(id){const el=document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth',block:'start'});}
+    function animateStats(){
+      $$('[data-count]').forEach(el=>{
+        if(el.dataset.done) return; el.dataset.done='1';
+        const target=Number(el.dataset.count);let n=0;const step=Math.max(1,Math.ceil(target/42));
+        const tick=()=>{n+=step;if(n>=target){el.textContent=target.toLocaleString();return}el.textContent=n.toLocaleString();requestAnimationFrame(tick)};tick();
+      });
+    }
+    function openModal(title,body){$('#modalTitle').textContent=title;$('#modalBody').innerHTML=body;$('#modalMask').classList.add('show');}
+    function closeModal(){$('#modalMask').classList.remove('show')}
+    $('#modalMask').addEventListener('click',e=>{if(e.target.id==='modalMask')closeModal()});
+    let toastTimer;
+    function showToast(text){const t=$('#toast');t.textContent=text;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),1800);}
+    async function copyCurrentLink(){try{await navigator.clipboard.writeText(location.href);showToast('当前页面链接已复制')}catch(e){showToast('复制失败，可手动复制地址')}}
+    async function copyApi(){try{await navigator.clipboard.writeText('7tS***************4GjA');showToast('APIKey 已复制')}catch(e){showToast('复制失败')}}
+    function resetApi(){openModal('重置 APIKey','重置后原有 Key 将失效，请确认已完成外部平台配置更新。')}
+
+    function initEvents(){
+      $$('[data-page]').forEach(el=>el.addEventListener('click',(e)=>{
+        const page = el.dataset.page;
+        if(page){
+          e.preventDefault();
+          go(page);
+        }
+      }));
+      $$('[data-product]').forEach(b=>b.addEventListener('click',()=>renderProduct(b.dataset.product)));
+      $('#mcpSearch').addEventListener('input',()=>{mcpPage=1;renderMcp()});
+      $('#mcpSort').addEventListener('change',renderMcp);
+      $('#skillSearch').addEventListener('input',renderSkills);
+      $('#skillSort').addEventListener('change',renderSkills);
+      $('#caseSearch').addEventListener('input',renderCases);
+      $$('#centerTabs button').forEach(b=>b.addEventListener('click',()=>{centerTab=b.dataset.center;renderCenter()}));
+      $$('#subTabs button').forEach(b=>b.addEventListener('click',()=>{subTab=b.dataset.sub;renderSubscription()}));
+      $$('[data-bill]').forEach(b=>b.addEventListener('click',()=>{$$('[data-bill]').forEach(x=>x.classList.remove('active'));b.classList.add('active');bill=b.dataset.bill;renderSubscription();showToast(bill==='monthly'?'已切换为连续包月':'已切换为单月购买')}));
+    }
+
+    function safeRun(name, fn){
+      try { fn(); }
+      catch(err){
+        console.error('[Yingmi Light Page] ' + name + ' failed:', err);
+      }
+    }
+
+    function init(){
+      safeRun('renderProduct', () => renderProduct('mcp'));
+      safeRun('renderTimeline', renderTimeline);
+      safeRun('renderMcp', renderMcp);
+      safeRun('renderSteps', renderSteps);
+      safeRun('renderSkillFlow', renderSkillFlow);
+      safeRun('renderSkills', renderSkills);
+      safeRun('renderMcpFaq', () => renderFaq('#mcpFaq',[
+        ['1、MCP是什么？','MCP 是连接模型与外部数据、服务能力的标准化接入协议，可帮助 AI 应用更高效地使用盈米金融能力。'],
+        ['2、MCP 和 Skills 有什么区别？','MCP 解决的是“怎么接入”，Skills 解决的是“接入后能做什么”。前者是通道，后者是能力。'],
+        ['3、为什么当前只有一个 MCP？','盈米 MCP 作为统一接入入口，对外提供标准化的数据与服务访问方式，便于统一管理与持续扩展。'],
+        ['4、开通后在哪里查看接入方式？','开通服务后，可在个人中心查看服务地址、认证方式与接入配置，并同步到外部平台中使用。']
+      ]));
+      safeRun('renderSkillsFaq', () => renderFaq('#skillsFaq',[
+        ['1、Skills 是什么？','Skills 是盈米开放的具体金融 AI 能力，可用于基金分析、市场资讯、财富规划、内容生成等业务场景。'],
+        ['2、Skills 和 MCP 有什么区别？','MCP 负责标准化接入，Skills 负责具体任务处理。前者是通道，后者是能力。'],
+        ['3、为什么现在是统一开通？','统一开通可以降低使用门槛，用户获得访问资格后，可在个人中心按需启用对应能力。'],
+        ['4、开通后如何启用 Skills？','在个人中心勾选要启用的能力，保存配置后重新获取安装指令并同步到外部平台即可。'],
+        ['5、Skills 如何同步到外部平台？','系统会生成最新安装指令，可复制到 Cursor、Coze、Dify 或自有系统中完成同步。']
+      ]));
+      safeRun('renderCases', renderCases);
+      safeRun('renderCenter', renderCenter);
+      safeRun('renderSubscription', renderSubscription);
+      safeRun('initEvents', initEvents);
+      const hash=(location.hash||'#home').replace('#','');
+      go(['home','mcp','skills','cases','center','subscription'].includes(hash)?hash:'home');
+      window.addEventListener('hashchange',()=>{
+        const h=(location.hash||'#home').replace('#','');
+        if(['home','mcp','skills','cases','center','subscription'].includes(h)){
+          go(h);
+        }
+      });
+    }
+    if(document.readyState === 'loading'){
+      document.addEventListener('DOMContentLoaded', init);
+    }else{
+      init();
+    }
+  </script>
+</body>
+</html>
